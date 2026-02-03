@@ -1,0 +1,103 @@
+import { Application } from "pixi.js"
+import Config from "./config"
+import GuiComponent from "./gui";
+import MainScene from "./main_scene";
+import { loadTextureFromBase64, loadCustomFont } from "./utils"
+import { images, fontData } from "./assets"
+import { initDevtools } from "@pixi/devtools"
+
+
+let assetsLoad = async () => {
+  let _images = {...images}
+
+  for(let key in images) {
+    _images[key] = await loadTextureFromBase64(images[key])
+  }
+
+  return _images
+}
+
+const initApp = async () => {
+  const app = new Application();
+  const gameWrapper = document.getElementById("app")
+
+  await app.init({
+    background: Config.backgroundColor,
+    resizeTo: window,
+    height: Config.height
+  });
+  gameWrapper.appendChild(app.canvas)
+
+
+  // --- Ассеты
+  const assets = await assetsLoad()
+  const font = await loadCustomFont(fontData.src)
+
+  // для плагина в браузере
+  initDevtools({app})
+
+  let mainScene = new MainScene({app, assets})
+  // app.stage.addChild(mainScene)
+
+  let gui = new GuiComponent({app, assets})
+  app.stage.addChild(gui)
+
+  function resize() {
+    let width = gameWrapper.offsetWidth;
+    let height = gameWrapper.offsetHeight;
+
+    let screenScaleH = height / Config.height
+    let screenScaleW = width / Config.minWidth
+    let screenScale = screenScaleH
+
+    let resizeData = {
+      width,
+      height,
+    }
+    if (height > width) {
+      screenScale = screenScaleW
+      resizeData.isPortrait = true
+      console.log("portrait")
+    } else {
+      resizeData.isPortrait = false
+      console.log("landscape")
+    }
+
+    app.stage.scale.set(screenScale)
+    app.renderer.resize(width, height)
+    app.stage.position.x = (width - Config.width * screenScale) / 2
+    app.stage.position.y = (height - Config.height * screenScale) / 2
+
+
+    mainScene.resize(resizeData)
+    gui.resize(resizeData)
+  }
+
+  // Масштабирование холста под размер экрана
+  window.addEventListener("resize", resize);
+  window.addEventListener("deviceorientation", resize);
+  resize()
+};
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (typeof sdk !== 'undefined' && sdk && sdk.init) {
+    try {
+      sdk.init(() => {
+        sdk.start();
+      });
+
+      sdk.on('resize', () => {});
+
+      sdk.on('finish', () => {});
+    } catch (error) {
+      console.error('Ошибка инициализации SDK:', error);
+    }
+  }
+
+  initApp();
+});
+
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  setTimeout(() => {}, 1);
+}
