@@ -3,7 +3,7 @@ import Config from "./config"
 import GuiComponent from "./gui";
 import MainScene from "./main_scene";
 import { loadTextureFromBase64, loadCustomFont } from "./utils"
-import { images, fontData } from "./assets"
+import { images, fontData, fontData2 } from "./assets"
 import { initDevtools } from "@pixi/devtools"
 
 
@@ -31,7 +31,8 @@ const initApp = async () => {
 
   // --- Ассеты
   const assets = await assetsLoad()
-  const font = await loadCustomFont(fontData.src)
+  await loadCustomFont(fontData.src, "CustomFont")
+  await loadCustomFont(fontData2.src, "CustomFont2")
 
   // для плагина в браузере
   initDevtools({app})

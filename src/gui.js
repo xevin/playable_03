@@ -31,21 +31,21 @@ export default class GuiComponent extends Container {
     let chipsContainer = new Container()
 
     let chipsContainerMask = new Graphics()
-    chipsContainerMask.roundRect(-(370/2), -60, 370, 100, 110)
+    chipsContainerMask.roundRect(-(370/2) -2, -62, 374, 104, 110)
       .fill(0xFFFFFF)
     chipsContainerMask.alpha = 0.3
     chipsContainer.mask = chipsContainerMask
     chipsContainer.addChild(chipsContainerMask)
 
     let redChips = new Sprite(this.assets.chipsRed)
-    redChips.scale.set(0.12)
+    redChips.scale.set(0.45)
     redChips.anchor.set(0.5)
-    redChips.position.x = -175
+    redChips.position.x = -170
     redChips.position.y = 0
     chipsContainer.addChild(redChips)
 
     let greenChips = new Sprite(this.assets.chipsGreen)
-    greenChips.scale.set(0.12)
+    greenChips.scale.set(0.45)
     greenChips.anchor.set(0.5)
     greenChips.position.x = -122
     greenChips.position.y = 42
@@ -55,7 +55,7 @@ export default class GuiComponent extends Container {
 
     // this.animateBalanceTo(12100)
   }
-0.3
+
   createLabel(text) {
     let counter = new Container()
     let counterLabel = new Text({

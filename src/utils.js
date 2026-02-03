@@ -133,12 +133,12 @@ export function loadTextureFromBase64(base64Data) {
   });
 }
 
-export async function loadCustomFont(fontBase64Data) {
+export async function loadCustomFont(fontBase64Data, name) {
   return new Promise((resolve) => {
     try {
       // Создаем стиль для загрузки шрифта
       const fontFace = new FontFace(
-        'CustomFont',
+        name,
         `url(${fontBase64Data})`,
         {
           style: 'normal',
