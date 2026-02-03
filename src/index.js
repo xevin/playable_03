@@ -1,4 +1,4 @@
-import { Application } from "pixi.js"
+import { Application, Graphics } from "pixi.js"
 import Config from "./config"
 import GuiComponent from "./gui";
 import MainScene from "./main_scene";
@@ -36,8 +36,15 @@ const initApp = async () => {
   // для плагина в браузере
   initDevtools({app})
 
+  // let dbg = new Graphics()
+  // dbg.rect(0, 0, Config.width, Config.height)
+  //   .fill(0xee5511)
+  // app.stage.addChild(dbg)
+
+
   let mainScene = new MainScene({app, assets})
-  // app.stage.addChild(mainScene)
+  app.stage.addChild(mainScene)
+
 
   let gui = new GuiComponent({app, assets})
   app.stage.addChild(gui)
@@ -54,20 +61,18 @@ const initApp = async () => {
       width,
       height,
     }
-    if (height > width) {
-      screenScale = screenScaleW
-      resizeData.isPortrait = true
-      console.log("portrait")
-    } else {
-      resizeData.isPortrait = false
-      console.log("landscape")
-    }
+
+    resizeData.isPortrait = height > width;
+
+    // contain
+    screenScale = Math.min(screenScaleW, screenScaleH)
+    // cover
+    // screenScale = Math.max(screenScaleW, screenScaleH)
 
     app.stage.scale.set(screenScale)
     app.renderer.resize(width, height)
     app.stage.position.x = (width - Config.width * screenScale) / 2
     app.stage.position.y = (height - Config.height * screenScale) / 2
-
 
     mainScene.resize(resizeData)
     gui.resize(resizeData)

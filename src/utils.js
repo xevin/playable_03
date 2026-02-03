@@ -172,3 +172,7 @@ export function formatNumberWithCommas(num, separator = ',') {
   // Собираем обратно
   return parts.join('.');
 }
+
+export function capitalizeFirstLetter(val) {
+  return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+}

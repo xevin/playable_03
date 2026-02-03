@@ -14,23 +14,48 @@ export default class GuiComponent extends Container {
     this.position.y = Config.height - 100
 
     this.leftCounter = this.createLabel("BALANCE")
-    this.leftCounter.position.x = -600
+    this.leftCounter.position.x = -650
     this.balanceValueLabel = this.createCounter("12,000 €")
     this.leftCounter.addChild(this.balanceValueLabel)
-    this.balanceValueLabel.position.y = 20
+    this.balanceValueLabel.position.y = 35
     this.addChild(this.leftCounter)
 
     this.rightCounter = this.createLabel("BET")
-    this.rightCounter.position.x = 600
+    this.rightCounter.position.x = 650
 
     this.betValue = this.createCounter("100 €")
-    this.betValue.position.y = 20
+    this.betValue.position.y = 35
     this.rightCounter.addChild(this.betValue)
     this.addChild(this.rightCounter)
 
-    this.animateBalanceTo(12100)
-  }
+    let chipsContainer = new Container()
 
+    let chipsContainerMask = new Graphics()
+    chipsContainerMask.roundRect(-(370/2), -60, 370, 100, 110)
+      .fill(0xFFFFFF)
+    chipsContainerMask.alpha = 0.3
+    chipsContainer.mask = chipsContainerMask
+    chipsContainer.addChild(chipsContainerMask)
+
+    let redChips = new Sprite(this.assets.chipsRed)
+    redChips.scale.set(0.12)
+    redChips.anchor.set(0.5)
+    redChips.position.x = -175
+    redChips.position.y = 0
+    chipsContainer.addChild(redChips)
+
+    let greenChips = new Sprite(this.assets.chipsGreen)
+    greenChips.scale.set(0.12)
+    greenChips.anchor.set(0.5)
+    greenChips.position.x = -122
+    greenChips.position.y = 42
+    chipsContainer.addChild(greenChips)
+
+    this.rightCounter.addChild(chipsContainer)
+
+    // this.animateBalanceTo(12100)
+  }
+0.3
   createLabel(text) {
     let counter = new Container()
     let counterLabel = new Text({
@@ -44,11 +69,11 @@ export default class GuiComponent extends Container {
         y: 0,
       }
     })
-    counterLabel.position.y -= 70
+    counterLabel.position.y -= 50
     let background = new Graphics()
-    background.roundRect(-(370/2), -80, 370, 110, 110)
+    background.roundRect(-(370/2), -60, 370, 100, 110)
       .fill(0x132227)
-    background.roundRect(-(370/2), -80, 370, 110, 110).stroke({width: 4, color: "#92928d"})
+    background.roundRect(-(370/2), -60, 370, 100, 110).stroke({width: 4, color: "#92928d"})
     counter.addChild(background)
     counter.addChild(counterLabel)
 
@@ -99,6 +124,7 @@ export default class GuiComponent extends Container {
 
   resize(data) {
     console.log("Gui.resize()", data)
-    this.position.x = data.width / 2
+    this.position.x = Config.width / 2
+    this.position.y = Config.height - 100
   }
 }

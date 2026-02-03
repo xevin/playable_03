@@ -1,8 +1,8 @@
-import { Container, Sprite } from "pixi.js"
+import { Container } from "pixi.js"
 import DownloadScene from "./scenes/download_scene"
 import FishingScene from "./scenes/fishing_scene"
 import RedFishScene from "./scenes/red_fish_scene"
-import RouletteScene from "./scenes/roulette_scene"
+import WheelScene from "./scenes/wheel_scene"
 import WinScene from "./scenes/win_scene"
 
 export default class MainScene extends Container {
@@ -12,8 +12,11 @@ export default class MainScene extends Container {
     this.assets = props.assets
 
     // scene 1
-    this.rouletteScene = new RouletteScene({ ...props})
-    this.addChild(this.rouletteScene)
+    this.wheelScene = new WheelScene({ ...props})
+    this.wheelScene.on("wheelStopped", () => {
+      this.wheelStopped()
+    })
+    this.addChild(this.wheelScene)
 
     // scene 2
     this.logoScene = new DownloadScene({ ...props})
@@ -34,6 +37,10 @@ export default class MainScene extends Container {
     // scene 6
     this.downloadScene = new DownloadScene({ ...props})
     this.addChild(this.downloadScene)
+  }
+
+  wheelStopped() {
+    console.log("MainScene: wheel stopped")
   }
 
   resize(data) {
