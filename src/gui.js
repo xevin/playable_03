@@ -13,6 +13,8 @@ export default class GuiComponent extends Container {
 
     this.position.y = Config.height - 100
 
+    this.labelsContainer = new Container({label: "BottomContainer"})
+
     this.leftCounter = this.createLabel("BALANCE")
     this.leftCounter.position.x = -650
     this.balanceValueLabel = this.createCounter("12,000 €")
@@ -54,6 +56,17 @@ export default class GuiComponent extends Container {
     this.rightCounter.addChild(chipsContainer)
 
     // this.animateBalanceTo(12100)
+
+    this.redFishSquare = new Sprite(this.assets.fishRedSquare)
+    this.redFishSquare.anchor.set(0.5)
+    this.redFishSquare.scale.set(0.47)
+
+    this.redFishSquare.position.x = 0
+    this.redFishSquare.position.y = -480
+    this.redFishSquare.angle = 30
+    this.redFishSquare.visible = false
+
+    this.addChild(this.redFishSquare)
   }
 
   createLabel(text) {
@@ -73,7 +86,7 @@ export default class GuiComponent extends Container {
     let background = new Graphics()
     background.roundRect(-(370/2), -60, 370, 100, 110)
       .fill(0x132227)
-    background.roundRect(-(370/2), -60, 370, 100, 110).stroke({width: 4, color: "#92928d"})
+    background.roundRect(-(370/2), -60, 370, 100, 110).stroke({width: 5, color: "#92928d"})
     counter.addChild(background)
     counter.addChild(counterLabel)
 
@@ -122,8 +135,20 @@ export default class GuiComponent extends Container {
     // this.coinsAddSound.stop()
   }
 
+  async playRedFishSquare() {
+    console.log("GUI.playRedFishSquare")
+    let tl = gsap.timeline()
+    this.redFishSquare.visible = true
+    tl.to(this.redFishSquare, {
+      x: -720,
+      y: -200,
+      angle: 0,
+      duration: 1.4,
+    })
+  }
+
   resize(data) {
-    console.log("Gui.resize()", data)
+    // console.log("Gui.resize()", data)
     this.position.x = Config.width / 2
     this.position.y = Config.height - 100
   }

@@ -1,4 +1,4 @@
-import { Application, Graphics } from "pixi.js"
+import { Application, FillGradient, Graphics } from "pixi.js"
 import Config from "./config"
 import GuiComponent from "./gui";
 import MainScene from "./main_scene";
@@ -42,13 +42,30 @@ const initApp = async () => {
   //   .fill(0xee5511)
   // app.stage.addChild(dbg)
 
+  let bg = new Graphics()
+  const gradient = new FillGradient({
+    type: "linear",
+    end: { x: 0, y: 1 },
+    colorStops: [
+      { offset: 0, color: 0x88b1c8, alpha: 1 },
+      { offset: 1, color: 0x355f7e, alpha: 1 }
+    ]
+  });
+  // bg.rect(-3000, -3000, Config.width*2, Config.height)
+  bg.rect(0, 0, 6000, Config.height)
+    .fill(gradient)
+  app.stage.addChild(bg)
+
 
   let mainScene = new MainScene({app, assets})
   app.stage.addChild(mainScene)
 
-
   let gui = new GuiComponent({app, assets})
   app.stage.addChild(gui)
+
+  mainScene.on("logoStopped", () => {
+    gui.playRedFishSquare()
+  })
 
   function resize() {
     let width = gameWrapper.offsetWidth;
@@ -61,9 +78,10 @@ const initApp = async () => {
     let resizeData = {
       width,
       height,
+      isPortrait: height > width,
+      scaleCover: Math.max(screenScaleW, screenScaleH),
+      scaleContain: Math.min(screenScaleW, screenScaleH),
     }
-
-    resizeData.isPortrait = height > width;
 
     // contain
     screenScale = Math.min(screenScaleW, screenScaleH)
@@ -75,6 +93,7 @@ const initApp = async () => {
     app.stage.position.x = (width - Config.width * screenScale) / 2
     app.stage.position.y = (height - Config.height * screenScale) / 2
 
+    bg.scale.set(Math.max(screenScaleW, screenScaleH))
     mainScene.resize(resizeData)
     gui.resize(resizeData)
   }

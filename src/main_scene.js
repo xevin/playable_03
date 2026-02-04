@@ -1,5 +1,6 @@
-import { Container } from "pixi.js"
+import { Container, Text } from "pixi.js"
 import DownloadScene from "./scenes/download_scene"
+import LogoScene from "./scenes/logo_scene"
 import FishingScene from "./scenes/fishing_scene"
 import RedFishScene from "./scenes/red_fish_scene"
 import WheelScene from "./scenes/wheel_scene"
@@ -14,17 +15,26 @@ export default class MainScene extends Container {
     // scene 1
     this.wheelScene = new WheelScene({ ...props})
     this.wheelScene.on("wheelStopped", () => {
+      this.emit("wheelStopped")
       this.wheelStopped()
     })
     this.addChild(this.wheelScene)
 
     // scene 2
-    this.logoScene = new DownloadScene({ ...props})
+    this.logoScene = new LogoScene({ ...props})
     this.addChild(this.logoScene)
+    this.logoScene.on("logoStopped", () => {
+      this.emit("logoStopped")
+      this.wheelScene.visible = false
+      this.logoStopped()
+    })
 
     // scene 3
     this.redFishScene = new RedFishScene({ ...props})
     this.addChild(this.redFishScene)
+    this.redFishScene.on("redFishSceneFinished", () => {
+      console.log("MainScene.redFishSceneFinished")
+    })
 
     // scene 4
     this.fishingScene = new FishingScene({ ...props})
@@ -41,6 +51,12 @@ export default class MainScene extends Container {
 
   wheelStopped() {
     console.log("MainScene: wheel stopped")
+    this.logoScene.play()
+  }
+
+  logoStopped() {
+    console.log("IceFishing logo animation stopped")
+    this.redFishScene.play()
   }
 
   resize(data) {

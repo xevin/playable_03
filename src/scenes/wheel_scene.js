@@ -1,4 +1,4 @@
-import { Container, Sprite } from "pixi.js"
+import { Container, Graphics, Sprite, Text } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import { capitalizeFirstLetter } from "../utils"
@@ -51,11 +51,44 @@ export default class WheelScene extends Container {
     this.addChild(arrow)
 
     let colors = ["gray", "orange", "black", "red", "green", "purple"]
+    let chipsValue = [1,2,5,10,50,100]
     for(let i=0; i<6; i++) {
-      let chip = this.createChip("3", colors[i])
-      chip.position.x = (i * 132) - 265
+      let _value = chipsValue[i]
+      let chip = this.createChip(_value, colors[i])
+      chip.position.x = (i * 132) - 320
+      chip.position.y = 980
       this.addChild(chip)
+
+      // Обводка "выделенной" фишки
+      if (i === 5) {
+        let selector = new Graphics()
+        selector.circle(chip.position.x, chip.position.y - 3, 65)
+          .stroke({width: 12, color: 0xffcf00})
+        this.addChild(selector)
+      }
     }
+
+    // ---
+    let fishSquares = this.createBottomPanel()
+    fishSquares.position.x = 0
+    fishSquares.position.y = 780
+    this.addChild(fishSquares)
+
+    // POINTER
+    this.pointer = new Sprite(this.assets.pointer)
+    this.pointer.scale.set(0.5)
+    this.pointer.anchor.set(0.5)
+    this.pointer.angle = -45
+    this.pointer.position.x = 50
+    this.pointer.position.y = 530
+    this.addChild(this.pointer)
+
+    gsap.to(this.pointer, {
+      x: 200,
+      y: 650,
+      yoyo: true,
+      repeat: -1
+    })
   }
 
   createChip(label, color) {
@@ -64,10 +97,25 @@ export default class WheelScene extends Container {
     container.label = capitalizeFirstLetter(name)
 
     let chip = new Sprite(this.assets[name])
-    chip.anchor.set(1)
-    chip.scale.set(0.5)
-    chip.position.y = 1048
+    chip.anchor.set(0.5)
+    chip.scale.set(0.55)
     container.addChild(chip)
+
+    let text = new Text({
+      text: label,
+      style: {
+        fontFamily: "CustomFont",
+        fontSize: 32,
+        fill: 0xffffff,
+        align: "center"
+      },
+      anchor: {
+        x: 0.5,
+        y: 0.5,
+      }
+    })
+
+    container.addChild(text)
 
     return container
   }
@@ -76,6 +124,17 @@ export default class WheelScene extends Container {
     let container = new Container()
     container.label = "BottomFishesPanel"
 
+    let colors = ["blue", "orange", "red"]
+    let positions = [-260, 10, 280]
+    for(let i=0; i<3; i++) {
+      let _name = "fish" + capitalizeFirstLetter(colors[i]) + "Square"
+      console.log("fish name", _name)
+      let fishSquare = new Sprite(this.assets[_name])
+      fishSquare.scale.set(0.47)
+      fishSquare.anchor.set(0.5)
+      fishSquare.position.x = positions[i]
+      container.addChild(fishSquare)
+    }
     return container
   }
 
@@ -84,6 +143,7 @@ export default class WheelScene extends Container {
       return
     }
 
+    this.pointer.visible = false
     this.isAlreadyRoll = true
     let tl = gsap.timeline()
     let wheelRotateDuration = 5.4
