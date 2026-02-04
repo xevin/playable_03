@@ -147,6 +147,10 @@ export default class GuiComponent extends Container {
     })
   }
 
+  async playAfterRedFish() {
+    // this.labelsContainer.visible
+  }
+
   resize(data) {
     // console.log("Gui.resize()", data)
     this.position.x = Config.width / 2

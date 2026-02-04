@@ -49,7 +49,7 @@ export default class LogoScene extends Container {
     await tl
     setTimeout(() => {
       this.redFishSquare.visible = false
-      this.emit("logoStopped")
+      this.emit("finished")
       gsap.to(this, {
         alpha: 0,
         duration: 1.4,

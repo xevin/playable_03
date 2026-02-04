@@ -23,7 +23,7 @@ export default class MainScene extends Container {
     // scene 2
     this.logoScene = new LogoScene({ ...props})
     this.addChild(this.logoScene)
-    this.logoScene.on("logoStopped", () => {
+    this.logoScene.on("finished", () => {
       this.emit("logoStopped")
       this.wheelScene.visible = false
       this.logoStopped()
@@ -32,8 +32,9 @@ export default class MainScene extends Container {
     // scene 3
     this.redFishScene = new RedFishScene({ ...props})
     this.addChild(this.redFishScene)
-    this.redFishScene.on("redFishSceneFinished", () => {
+    this.redFishScene.on("away", () => {
       console.log("MainScene.redFishSceneFinished")
+      this.fishingScene.play()
     })
 
     // scene 4

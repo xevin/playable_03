@@ -221,8 +221,8 @@ export default class RedFishScene extends Container {
       x: -200,
       duration: 0.2,
       yoyo: true,
-      repeat: -1,
-      ease: "power1.out",
+      repeat: 6,
+      ease: "power1.inOut",
     }, startAway)
 
     tl.to(this, {
@@ -233,12 +233,16 @@ export default class RedFishScene extends Container {
     tl.to(this, {
       alpha: 0,
       duration: 1,
+      stagger: {
+        onStart: () => {
+          this.emit("away")
+          // console.log("away start")
+        }
+      }
     }, startAway)
 
-    // await tl
-    setTimeout(() => {
-      this.emit("redFishSceneFinished")
-    }, 3.5)
+    await tl
+    this.emit("finished")
   }
 }
 
