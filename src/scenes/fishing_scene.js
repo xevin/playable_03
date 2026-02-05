@@ -1,4 +1,4 @@
-import { AnimatedSprite, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js"
+import { AnimatedSprite, BlurFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 
@@ -16,6 +16,11 @@ export default class FishingScene extends Container {
     this.position.y = -Config.height
     this.background = new Sprite(this.assets.fishingBackground)
     this.background.anchor.set(0.5)
+    this.background.scale.set(0.8)
+
+
+    this.blur = new BlurFilter({strength: 20, quality: 10})
+    this.filters = [this.blur]
 
     this.addChild(this.background)
 
@@ -25,8 +30,8 @@ export default class FishingScene extends Container {
     // {label: "Fisher"}
     this.fisher = this.createFisher()
     // this.fisher.position.y = 1300
-    this.fisher.position.x = -500
-    this.fisher.position.y = -320
+    this.fisher.position.x = -310
+    this.fisher.position.y = -330
     this.addChild(this.fisher)
 
     this.helicopter = this.createHelicopter()
@@ -42,6 +47,31 @@ export default class FishingScene extends Container {
     this.helicopter2.alpha = 0.2
     this.addChild(this.helicopter2)
     // this.helicopter2.play()
+
+    // Рыба
+    let fishContainer = new Container({label: "FishContainer"})
+    fishContainer.position.x = 0
+    fishContainer.position.y = -100
+    fishContainer.scale.set(0.8)
+    let fishMask = new Graphics({label: "FishMask"})
+    fishMask.circle(0, 0, 300).fill(0xffffff)
+    // fishMask.alpha = 0.5
+    // fishContainer.mask = fishMask
+    fishContainer.addChild(fishMask)
+    this.addChild(fishContainer)
+
+    this.redFish = new Sprite(this.assets.theRedFish)
+    this.redFish.angle = 90
+    this.redFish.anchor.set(0.5)
+    this.redFish.position.y = 400
+    this.redFish.mask = fishMask
+    fishContainer.addChild(this.redFish)
+
+    let oskolkiLda = new Sprite(this.assets.oskolkiLda)
+    oskolkiLda.scale.set(0.8)
+    oskolkiLda.anchor.set(0.5)
+    oskolkiLda.position.y = 300
+    fishContainer.addChild(oskolkiLda)
   }
 
   createBonusLabel() {
@@ -88,7 +118,7 @@ export default class FishingScene extends Container {
     }
     let anim = new AnimatedSprite(frames)
     anim.loop = false
-    anim.animationSpeed = 0.1
+    anim.animationSpeed = 0.2
     return anim
   }
 
@@ -142,7 +172,7 @@ export default class FishingScene extends Container {
     this.fisher.play()
     tl.to(this, {
       bonus: 13,
-      duration: 15,
+      duration: 10,
       stagger: {
         onUpdate: () => {
           this.updateBonusLabel(this.bonus)
@@ -179,6 +209,14 @@ export default class FishingScene extends Container {
     })
     await gsap
 
+    this.playFish()
     this.playBonus()
+  }
+
+  async playFish() {
+    gsap.to(this.redFish, {
+      y: this.redFish.position.y - 130,
+      duration: 4
+    })
   }
 }

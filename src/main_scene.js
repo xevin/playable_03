@@ -41,6 +41,7 @@ export default class MainScene extends Container {
     this.fishingScene = new FishingScene({ ...props})
     this.addChild(this.fishingScene)
 
+    // this.fishingScene.play()
     // scene 5
     this.winScene = new WinScene({ ...props})
     this.addChild(this.winScene)
