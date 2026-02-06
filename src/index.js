@@ -60,7 +60,6 @@ const initApp = async () => {
 
 
   let mainScene = new MainScene({app, assets})
-
   app.stage.addChild(mainScene)
 
   let gui = new GuiComponent({app, assets})
@@ -99,12 +98,12 @@ const initApp = async () => {
     // cover
     // screenScale = Math.max(screenScaleW, screenScaleH)
 
-    app.stage.scale.set(screenScale)
+    // app.stage.scale.set(screenScale)
     app.renderer.resize(width, height)
-    app.stage.position.x = (width - Config.width * screenScale) / 2
-    app.stage.position.y = (height - Config.height * screenScale) / 2
+    // app.stage.position.x = (width - Config.width * screenScale) / 2
+    // app.stage.position.y = (height - Config.height * screenScale) / 2
 
-    bg.scale.set(Math.max(screenScaleW, screenScaleH))
+    bg.scale.set(width/Config.width, height/Config.height)
     mainScene.resize(resizeData)
     gui.resize(resizeData)
   }

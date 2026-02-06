@@ -10,8 +10,6 @@ export default class DownloadScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.position.x = Config.width / 2
-    this.position.y = Config.height / 2
     this.alpha = 0
 
     this.whooshSound = new Howl({

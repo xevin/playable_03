@@ -36,8 +36,8 @@ export default class WinScene extends Container {
       src: sounds.phoneNotify,
     })
     // this.addChild()
-    this.position.x = Config.width / 2
-    this.position.y = Config.height / 2
+    this.position.x = 0 //Config.width / 2
+    this.position.y = 0 //Config.height / 2
 
     this.createIceBlock()
 

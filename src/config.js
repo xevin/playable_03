@@ -1,7 +1,7 @@
 export default {
   width: 1920,
   height: 1080,
-  minWidth: 1920,
+  minWidth: 1080,
   minHeight: 1080,
   backgroundColor: "#c1e0ff",
   fontStyles: {

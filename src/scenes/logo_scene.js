@@ -9,8 +9,8 @@ export default class LogoScene extends Container {
     this.assets = props.assets
 
     this.background = new Sprite(this.assets.iceFishingBackground)
-    this.background.position.x = Config.width / 2
-    this.background.position.y = Config.height / 2
+    // this.background.position.x = Config.width / 2
+    // this.background.position.y = Config.height / 2
     this.background.anchor.set(0.5)
     this.background.scale.set(1.4)
     this.addChild(this.background)
@@ -34,8 +34,8 @@ export default class LogoScene extends Container {
 
     tl.to(this.redFishSquare, {
       angle: 30,
-      x: Config.width / 2,
-      y: 500,
+      x: 0,
+      y: 0,
     }, fadeDuration - 0.4)
 
     tl.to(this.redFishSquare.scale, {

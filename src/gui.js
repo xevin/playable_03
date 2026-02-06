@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js"
+import Circle from "./components/circle";
 import Config from "./config"
 import { gsap } from "gsap/gsap-core"
 import { formatNumberWithCommas } from "./utils"
@@ -11,12 +12,14 @@ export default class GuiComponent extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.position.y = Config.height - 100
+    this.position.y = Config.height / 2
+    this.position.x = Config.width / 2
 
     this.labelsContainer = new Container({label: "BottomContainer"})
 
     this.leftCounter = this.createLabel("BALANCE")
     this.leftCounter.position.x = -650
+    this.leftCounter.position.y = -100
     this.balanceValueLabel = this.createCounter("100 €")
     this.leftCounter.addChild(this.balanceValueLabel)
     this.balanceValueLabel.position.y = 35
@@ -24,6 +27,7 @@ export default class GuiComponent extends Container {
 
     this.rightCounter = this.createLabel("BET")
     this.rightCounter.position.x = 650
+    this.rightCounter.position.y = -100
 
     this.betValue = this.createCounter("100 €")
     this.betValue.position.y = 35
@@ -73,6 +77,10 @@ export default class GuiComponent extends Container {
         text: "For illustrative purposes only",
         style: {
           align: "center",
+          stroke: {
+            width: 4,
+            color: 0xFFFFFF,
+          },
         },
         anchor: {
           x: 0.5,
@@ -155,8 +163,8 @@ export default class GuiComponent extends Container {
     let tl = gsap.timeline()
     this.redFishSquare.visible = true
     tl.to(this.redFishSquare, {
-      x: -720,
-      y: -200,
+      x: this.leftCounter.position.x - 58,
+      y: this.leftCounter.position.y - 190,
       angle: 0,
       duration: 1.4,
     })
@@ -173,8 +181,19 @@ export default class GuiComponent extends Container {
   }
 
   resize(data) {
-    // console.log("Gui.resize()", data)
-    this.position.x = Config.width / 2
-    this.position.y = Config.height - 100
+    console.log("Gui.resize()", data)
+    let scale
+    this.position.x = data.width / 2
+    this.position.y = data.height
+
+    this.scale.set(data.scaleContain)
+
+    if(data.isPortrait) {
+      this.leftCounter.position.x = -280
+      this.rightCounter.position.x = 280
+    } else {
+      this.leftCounter.position.x = -650
+      this.rightCounter.position.x = 650
+    }
   }
 }

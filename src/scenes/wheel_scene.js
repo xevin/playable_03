@@ -12,8 +12,6 @@ export default class WheelScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.position.x = Config.width / 2
-
     this.rollWheelSound = new Howl({
       src: sounds.wheelRoll
     })
@@ -21,71 +19,60 @@ export default class WheelScene extends Container {
     this.wheelContainer = new Container({label: "WheelContainer"})
     this.addChild(this.wheelContainer)
 
-    let background = new Sprite(this.assets.wheelBackground)
-    background.anchor.set(0.5)
-    background.scale.set(0.94)
-    background.position.y = 635
+    let background = new Sprite({
+      texture: this.assets.wheelBackground,
+      anchor: 0.5,
+      scale: 0.98,
+    })
     this.wheelContainer.addChild(background)
 
     this.wheel = new Sprite(this.assets.wheel)
     this.wheel.anchor.set(0.5)
-    this.wheel.position.y = Config.height / 2 - 70
+    this.wheel.position.y = -70
     this.wheel.scale.set(0.8)
     this.wheelContainer.addChild(this.wheel)
 
     this.button = new Sprite(this.assets.wheelButton)
     this.button.anchor.set(0.5)
     this.button.scale.set(0.8)
-    // this.button.position.x = Config.width / 2
-    this.button.position.y = Config.height / 2 - 70
+    this.button.position.y = -70
     this.button.eventMode = "static"
     this.button.on("pointerdown", () => {
       this.rollWheel()
     })
     this.wheelContainer.addChild(this.button)
 
-    let arrow = new Sprite(this.assets.wheelArrow)
-    arrow.anchor.set(0.5, 0)
-    arrow.scale.set(0.8)
-    // arrow.position.x = Config.width / 2
-    this.addChild(arrow)
-
-    let colors = ["gray", "orange", "black", "red", "green", "purple"]
-    let chipsValue = [1,2,5,10,50,100]
-    for(let i=0; i<6; i++) {
-      let _value = chipsValue[i]
-      let chip = this.createChip(_value, colors[i])
-      chip.position.x = (i * 132) - 320
-      chip.position.y = 980
-      this.addChild(chip)
-
-      // Обводка "выделенной" фишки
-      if (i === 5) {
-        let selector = new Graphics()
-        selector.circle(chip.position.x, chip.position.y - 3, 65)
-          .stroke({width: 12, color: 0xffcf00})
-        this.addChild(selector)
-      }
-    }
+    this.arrow = new Sprite({
+      texture: this.assets.wheelArrow,
+      anchor: 0.5,
+      scale: 0.8,
+      y: -490,
+    })
+    this.wheelContainer.addChild(this.arrow)
 
     // ---
-    let fishSquares = this.createBottomPanel()
-    fishSquares.position.x = 0
-    fishSquares.position.y = 780
-    this.addChild(fishSquares)
+    this.bottomPanel = this.createBottomPanel()
+    this.bottomPanel.position.x = 0
+    this.bottomPanel.position.y = 250
+    this.addChild(this.bottomPanel)
 
     // POINTER
-    this.pointer = new Sprite(this.assets.pointer)
-    this.pointer.scale.set(0.5)
-    this.pointer.anchor.set(0.5)
-    this.pointer.angle = -45
+    this.pointer = new Sprite({
+      texture: this.assets.pointer,
+      scale: 0.5,
+      anchor: 0.5,
+      angle: -45,
+    })
+    // this.pointer.scale.set(0.5)
+    // this.pointer.anchor.set(0.5)
+    // this.pointer.angle = -45
     this.pointer.position.x = 50
-    this.pointer.position.y = 530
+    this.pointer.position.y = -35
     this.addChild(this.pointer)
 
     gsap.to(this.pointer, {
-      x: 200,
-      y: 650,
+      x: this.pointer.position.x + 150,
+      y: this.pointer.position.y + 150,
       yoyo: true,
       repeat: -1
     })
@@ -125,16 +112,40 @@ export default class WheelScene extends Container {
     container.label = "BottomFishesPanel"
 
     let colors = ["blue", "orange", "red"]
-    let positions = [-260, 10, 280]
+    let positions = [-260, 0, 260]
     for(let i=0; i<3; i++) {
       let _name = "fish" + capitalizeFirstLetter(colors[i]) + "Square"
       console.log("fish name", _name)
       let fishSquare = new Sprite(this.assets[_name])
       fishSquare.scale.set(0.47)
-      fishSquare.anchor.set(0.5)
+      fishSquare.anchor.set(0.5, 0)
       fishSquare.position.x = positions[i]
       container.addChild(fishSquare)
     }
+
+    let colors2 = ["gray", "orange", "black", "red", "green", "purple"]
+    this.chipsContainer = new Container({
+      y: 320
+    })
+    container.addChild(this.chipsContainer)
+    // this.addChild(this.chipsContainer)
+    let chipsValue = [1,2,5,10,50,100]
+    for(let i=0; i<6; i++) {
+      let _value = chipsValue[i]
+      let chip = this.createChip(_value, colors2[i])
+      chip.position.x = (i * 132) - 320
+      // chip.position.y = 980
+      this.chipsContainer.addChild(chip)
+
+      // Обводка "выделенной" фишки
+      if (i === 5) {
+        let selector = new Graphics()
+        selector.circle(chip.position.x, chip.position.y - 3, 65)
+          .stroke({width: 12, color: 0xffcf00})
+        this.chipsContainer.addChild(selector)
+      }
+    }
+
     return container
   }
 
@@ -156,7 +167,7 @@ export default class WheelScene extends Container {
     }, 0.15)
 
     tl.to(this.wheelContainer, {
-      y: -50,
+      y: this.wheelContainer.position.y+150,
       duration: 2,
     }, 0.15)
 
@@ -185,5 +196,23 @@ export default class WheelScene extends Container {
 
     await tl
     this.emit("wheelStopped")
+  }
+
+  resize(data) {
+    console.log("wheel resize", data)
+    let scale = data.scaleCover
+    this.wheelContainer.scale.set(scale)
+
+    if(data.isPortrait) {
+      let bottomPanelScaleX = data.width / 1024
+      let bottomPanelScaleY = data.height / 1366
+      let bottomPanelScale = Math.max(bottomPanelScaleX, bottomPanelScaleY)
+      // this.bottomPanel.scale.set(bottomPanelScale)
+      this.bottomPanel.position.y = data.height / 4
+    } else {
+      this.wheelContainer.scale.set(data.scaleContain)
+      // this.bottomPanel.scale.set(0.5)
+      this.bottomPanel.position.y = data.height / 13
+    }
   }
 }

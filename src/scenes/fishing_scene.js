@@ -12,8 +12,8 @@ export default class FishingScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.position.x = Config.width / 2
-    this.position.y = -Config.height
+    this.position.x = 0 //Config.width / 2
+    this.position.y = -Config.height*2
     this.background = new Sprite(this.assets.fishingBackground)
     this.background.anchor.set(0.5)
     this.background.scale.set(0.8)
@@ -172,7 +172,7 @@ export default class FishingScene extends Container {
   async play() {
     // Появление сцены
     gsap.to(this, {
-      y: Config.height / 2,
+      y: 0 //Config.height / 2,
     })
     await gsap
 

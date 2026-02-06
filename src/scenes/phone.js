@@ -1,8 +1,6 @@
 import { Container, Sprite, Graphics, FillGradient, Text } from "pixi.js"
 import { gsap } from "gsap/gsap-core"
-import Circle from "../components/circle"
-
-import { formatNumberWithCommas } from "../utils";
+import { createCircle, formatNumberWithCommas } from "../utils"
 
 export default class Phone extends Container {
   balanceValue = 0
@@ -64,7 +62,7 @@ export default class Phone extends Container {
 
     let w = 600
     let rectBg = new Graphics()
-    rectBg.roundRect(w/-2, 0, w, 500)
+    rectBg.roundRect(w/-2, 0, w, 700)
     rectBg.fill(0x1c1d2d)
     container.addChild(rectBg)
 
@@ -178,12 +176,7 @@ export default class Phone extends Container {
     })
     container.addChild(balance)
 
-    let _icon = new Circle({
-      x: -110,
-      y: 15,
-      radius: 50
-    })
-    _icon.fill(iconColor)
+    let _icon = createCircle(-220, 30, 50, iconColor)
     container.addChild(_icon)
 
     return container
@@ -191,7 +184,7 @@ export default class Phone extends Container {
 
   createIcon(texture, scale=0.3) {
     let container = new Container({label: "Icon"})
-    let background = new Graphics()
+    let background = new Graphics({label: "iconCircle"})
     background.circle(0, 0, 100*scale)
       .fill("white")
     background.alpha = 0.5
@@ -324,28 +317,13 @@ export default class Phone extends Container {
     accountsBackground.alpha = 0.5
     container.addChild(accountsBackground)
 
-    let circle1 = new Circle({
-      x: 0,
-      y: 170,
-      radius: 5,
-    })
-    circle1.fill(0xffffff)
+    let circle1 = createCircle(0, 170, 5, 0xffffff)
     container.addChild(circle1)
 
-    let circle2 = new Circle({
-      x: -20,
-      y: 170,
-      radius: 9,
-    })
-    circle2.fill(0xffffff)
+    let circle2 = createCircle(-20, 170, 9, 0xffffff)
     container.addChild(circle2)
 
-    let circle3 = new Circle({
-      x: 20,
-      y: 170,
-      radius: 5,
-    })
-    circle3.fill(0xffffff)
+    let circle3 = createCircle(20, 170, 5, 0xffffff)
     container.addChild(circle3)
 
     return container
@@ -370,11 +348,11 @@ export default class Phone extends Container {
   async playNotify() {
     let tl = gsap.timeline()
 
-    let duration = 0.7
+    let duration = 0.9
     tl.to(this.oldNotifyList, {
       y: this.oldNotifyList.position.y + 160,
       duration,
-      ease: "elastic",
+      ease: "elastic.out",
     })
 
     tl.to(this.newNotify, {
@@ -384,7 +362,8 @@ export default class Phone extends Container {
     tl.to(this.newNotify.scale, {
       x: 1,
       y: 1,
-      ease: "elastic",
+      duration: 0.8,
+      ease: "elastic.out",
       stagger: {
         onStart: () => {
           setTimeout(() => {

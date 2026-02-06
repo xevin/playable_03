@@ -10,16 +10,16 @@ export default class RedFishScene extends Container {
 
     this.layer02 = this.createLayer02()
 
-    this.layer02.position.x = 0
-    this.layer02.position.y = 1080/2
+    this.layer02.position.x = -this.app.stage.width/2
+    this.layer02.position.y = 0
     this.layer02.tint = 0xcccccc
     this.layer02.scale.set(0.8)
     this.addChild(this.layer02)
 
     this.layer01 = this.createLayer01()
 
-    this.layer01.position.x = 1920
-    this.layer01.position.y = 1080/2
+    this.layer01.position.x = this.app.stage.width/2
+    this.layer01.position.y = 0
     this.addChild(this.layer01)
 
     this.alpha = 0
@@ -219,7 +219,7 @@ export default class RedFishScene extends Container {
     // Уходим вниз
     tl.to(this, {
       x: -200,
-      duration: 0.2,
+      duration: 0.5,
       yoyo: true,
       repeat: 6,
       ease: "power1.inOut",

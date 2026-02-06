@@ -1,10 +1,12 @@
 import { Container, Text } from "pixi.js"
+import Circle from "./components/circle"
 import DownloadScene from "./scenes/download_scene"
 import LogoScene from "./scenes/logo_scene"
 import FishingScene from "./scenes/fishing_scene"
 import RedFishScene from "./scenes/red_fish_scene"
 import WheelScene from "./scenes/wheel_scene"
 import WinScene from "./scenes/win_scene"
+import Config from "./config"
 
 export default class MainScene extends Container {
   constructor(props) {
@@ -60,13 +62,13 @@ export default class MainScene extends Container {
 
 
     // DEBUG
-
     // this.wheelScene.visible = false
     // this.logoScene.visible = false
     // this.redFishScene.visible = false
     // this.fishingScene.visible = false
     // this.winScene.visible = false
     // this.downloadScene.visible = false
+    // this.winScene.play()
 
     // this.fishingScene.play()
     // setTimeout(() => {
@@ -75,6 +77,7 @@ export default class MainScene extends Container {
 
     // this.emit("hideGui")
     // this.downloadScene.play()
+
   }
 
   wheelStopped() {
@@ -97,5 +100,13 @@ export default class MainScene extends Container {
 
   resize(data) {
     console.log("MainScene resize()", data)
+
+    // let scale = data.scaleContain
+    // this.scale.set(scale)
+    this.position.x = data.width / 2
+    this.position.y = data.height / 2
+
+    this.wheelScene.resize(data)
+    // this.wheelScene.visible = false
   }
 }

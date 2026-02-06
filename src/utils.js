@@ -1,4 +1,4 @@
-import { Texture } from "pixi.js";
+import { Texture, Graphics } from "pixi.js";
 
 export function rotateArray(arr, startIndex) {
   if (!Array.isArray(arr) || arr.length === 0) return [];
@@ -175,4 +175,13 @@ export function formatNumberWithCommas(num, separator = ',') {
 
 export function capitalizeFirstLetter(val) {
   return String(val).charAt(0).toUpperCase() + String(val).slice(1);
+}
+
+
+export function createCircle(x, y, r, color=0xFFFFFF) {
+  let g = new Graphics()
+  g.circle(x, y, r)
+  g.fill(color)
+
+  return g
 }
