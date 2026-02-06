@@ -1,6 +1,7 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
+import Phone from "./phone"
 
 const winFontStyle = {
   fontFamily: "CustomFont",
@@ -27,11 +28,30 @@ export default class WinScene extends Container {
     this.position.x = Config.width / 2
     this.position.y = Config.height / 2
 
-    this.iceBlock = new Container({label: "IceBlock"})
+    this.createIceBlock()
 
-    let iceBlockImage = new Sprite(this.assets.iceBlock)
-    this.iceBlock.alpha = 0
-    iceBlockImage.anchor.set(0.5)
+    this.notify = this.createNotify()
+    this.notify.alpha = 0
+
+    this.phone = new Phone({...props})
+    this.phone.position.y = 1000
+    this.phone.alpha = 0
+
+    this.addChild(this.phone)
+  }
+
+  createIceBlock() {
+    this.iceBlock = new Container({
+      label: "IceBlock",
+      alpha: 0,
+      y: 100,
+    })
+
+    let iceBlockImage = new Sprite({
+      texture: this.assets.iceBlock,
+      anchor: 0.5,
+      scale: 0.8,
+    })
     this.iceBlock.addChild(iceBlockImage)
 
     this.addChild(this.iceBlock)
@@ -72,7 +92,7 @@ export default class WinScene extends Container {
     this.iceBlock.addChild(balance)
 
     this.bonusLabel = new Container({label: "BonusLabel"})
-    this.bonusLabel.position.y = -450
+    this.bonusLabel.position.y = -350
     this.bonusLabel.position.x = 180
     this.bonusLabel.alpha = 0
     let bonusText = new Text({
@@ -96,15 +116,37 @@ export default class WinScene extends Container {
     this.bonusLabel.addChild(bonusText)
 
     this.addChild(this.bonusLabel)
-
-    setTimeout(() => {
-      this.play()
-    }, 1000)
   }
 
-  play() {
+  createNotify() {
+    let container = new Container({label: "NotifyContainer"})
+    container.position.y = -400
+    container.scale.set(1)
+    let background = new Graphics({label: "NotifyBackground"})
+    let bgWidth = 600
+    let bgHeight = 165
+    background.roundRect(bgWidth/-2, bgHeight/-2, bgWidth, bgHeight, 20)
+      .fill(0xf2f6f8)
+    container.addChild(background)
+
+    let logo = new Sprite({
+      texture: this.assets.bankLogo,
+      anchor: {
+        x: 0,
+        y: 0.5
+      },
+      scale: 0.45,
+      x: -bgWidth/2 + 24
+    })
+
+    container.addChild(logo)
+    this.addChild(container)
+    return container
+  }
+
+  async play() {
     let tl = gsap.timeline()
-    let fishEndPosY = this.redFish.position.y
+    let fishEndPosY = this.redFish.position.y + 100
     this.redFish.position.y = 500
 
     // Появление рыбы
@@ -130,10 +172,56 @@ export default class WinScene extends Container {
     })
 
     tl.to(this.iceBlock, {
-      y: 30,
+      y: this.iceBlock.position.y + 30,
       yoyo: true,
       duration: 0.25,
       repeat: 1
     })
+
+    await tl
+
+    let tl2 = gsap.timeline().delay(0)
+    tl2.to(this.notify, {
+      alpha: 1,
+      ease: "elastic.out",
+      duration: 0.6,
+    }, 0)
+
+    tl2.to(this.notify.scale, {
+      x: 1.2,
+      y: 1.2,
+      ease: "power1.in",
+      duration: 0.5,
+    }, 0)
+    tl2.to(this.notify.scale, {
+      x: 1,
+      y: 1,
+      ease: "power1.out",
+      duration: 0.3,
+    }, 0.5)
+
+    await tl2
+    this.playPhone()
+  }
+
+  async playPhone() {
+    let tl = gsap.timeline().delay(2)
+
+    tl.to(this.notify, {
+      alpha: 0,
+    }, 0)
+    tl.to(this.phone, {
+      y: 200,
+      alpha: 1,
+    }, 0)
+    await tl
+    await this.phone.playBalance()
+
+    setTimeout(() => {
+      this.emit("finished")
+      gsap.to(this, {
+        alpha: 0
+      })
+    }, 1000)
   }
 }

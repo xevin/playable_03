@@ -67,6 +67,21 @@ export default class GuiComponent extends Container {
     this.redFishSquare.visible = false
 
     this.addChild(this.redFishSquare)
+
+    if (AD_NETWORK && AD_NETWORK === "ironsource") {
+      let disclaimerText = new Text({
+        text: "For illustrative purposes only",
+        style: {
+          align: "center",
+        },
+        anchor: {
+          x: 0.5,
+          y: 0,
+        }
+      })
+      disclaimerText.position.y = 60
+      this.addChild(disclaimerText)
+    }
   }
 
   createLabel(text) {
@@ -149,6 +164,12 @@ export default class GuiComponent extends Container {
 
   async playAfterRedFish() {
     // this.labelsContainer.visible
+  }
+
+  async playHide() {
+    gsap.to(this, {
+      alpha: 0,
+    })
   }
 
   resize(data) {

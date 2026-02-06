@@ -5,7 +5,7 @@ import MainScene from "./main_scene";
 import { loadTextureFromBase64, loadCustomFont } from "./utils"
 import { images, fontData, fontData2 } from "./assets"
 import { initDevtools } from "@pixi/devtools"
-
+// import { sdk } from '@smoud/playable-sdk';
 
 let assetsLoad = async () => {
   let _images = {...images}
@@ -21,10 +21,13 @@ const initApp = async () => {
   const app = new Application();
   const gameWrapper = document.getElementById("app")
 
+  document.body.classList.add(AD_NETWORK)
+
   await app.init({
     background: Config.backgroundColor,
     resizeTo: window,
-    height: Config.height
+    height: Config.height,
+    antialias: true,
   });
   gameWrapper.appendChild(app.canvas)
 
@@ -51,17 +54,21 @@ const initApp = async () => {
       { offset: 1, color: 0x355f7e, alpha: 1 }
     ]
   });
-  // bg.rect(-3000, -3000, Config.width*2, Config.height)
   bg.rect(0, 0, 6000, Config.height)
     .fill(gradient)
   app.stage.addChild(bg)
 
 
   let mainScene = new MainScene({app, assets})
+
   app.stage.addChild(mainScene)
 
   let gui = new GuiComponent({app, assets})
   app.stage.addChild(gui)
+
+  mainScene.on("hideGui", () => {
+    gui.playHide()
+  })
 
   mainScene.on("logoStopped", () => {
     gui.playRedFishSquare()

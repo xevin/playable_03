@@ -20,6 +20,9 @@ export default class MainScene extends Container {
     })
     this.addChild(this.wheelScene)
 
+    // DEBUG
+    // this.wheelScene.visible = false
+
     // scene 2
     this.logoScene = new LogoScene({ ...props})
     this.addChild(this.logoScene)
@@ -29,25 +32,56 @@ export default class MainScene extends Container {
       this.logoStopped()
     })
 
+    // DEBUG
+    // this.logoScene.visible = false
+
     // scene 3
     this.redFishScene = new RedFishScene({ ...props})
     this.addChild(this.redFishScene)
+
     this.redFishScene.on("away", () => {
       console.log("MainScene.redFishSceneFinished")
       this.fishingScene.play()
     })
 
+    // DEBUG
+    // this.redFishScene.visible = false
+
+
     // scene 4
     this.fishingScene = new FishingScene({ ...props})
+    this.fishingScene.on("finished", () => {
+      console.log("Fishing finished")
+      this.winScene.play()
+    })
+    // DEBUG
+    // this.fishingScene.play()
+    // this.fishingScene.visible = false
+
     this.addChild(this.fishingScene)
 
     // this.fishingScene.play()
     // scene 5
     this.winScene = new WinScene({ ...props})
+
+    // DEBUG
+    // this.winScene.visible = false
+    // this.winScene.play()
+
+    this.winScene.on("finished", () => {
+      this.emit("hideGui")
+      this.downloadScene.play()
+    })
     this.addChild(this.winScene)
 
     // scene 6
     this.downloadScene = new DownloadScene({ ...props})
+
+    // DEBUG
+    // this.downloadScene.visible = false
+    // this.emit("hideGui")
+    // this.downloadScene.play()
+
     this.addChild(this.downloadScene)
   }
 
