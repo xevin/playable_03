@@ -74,6 +74,10 @@ const initApp = async () => {
     gui.playRedFishSquare()
   })
 
+  mainScene.on("updateBalance", (value) => {
+    gui.animateBalanceTo(value)
+  })
+
   function resize() {
     let width = gameWrapper.offsetWidth;
     let height = gameWrapper.offsetHeight;

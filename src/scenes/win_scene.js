@@ -2,6 +2,8 @@ import { Container, Graphics, Sprite, Text } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import Phone from "./phone"
+import { Howl } from "howler"
+import { sounds } from "../assets"
 
 const winFontStyle = {
   fontFamily: "CustomFont",
@@ -24,6 +26,15 @@ export default class WinScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
+    this.whooshSound = new Howl({
+      src: sounds.winWhoosh,
+    })
+    this.hooraySound = new Howl({
+      src: sounds.winHooray,
+    })
+    this.notifySound = new Howl({
+      src: sounds.phoneNotify,
+    })
     // this.addChild()
     this.position.x = Config.width / 2
     this.position.y = Config.height / 2
@@ -138,13 +149,84 @@ export default class WinScene extends Container {
       scale: 0.45,
       x: -bgWidth/2 + 24
     })
-
     container.addChild(logo)
+
+    let title = new Text({
+      text: "Payment received",
+      style: {
+        fontSize: 40,
+        fontWeight: "600"
+      },
+      anchor: 0.5,
+      y: -40,
+      x: 30
+    })
+    container.addChild(title)
+
+    let textContainer = new Container()
+    textContainer.position.x = -140
+    textContainer.position.y = -10
+    let textMessage = new Text({
+      text: "You've received",
+      style: {
+        fontSize: 28,
+        // fontWeight: "600"
+      },
+      anchor: 0,
+    })
+    textContainer.addChild(textMessage)
+
+    let textMessageValue = new Text({
+      text: "12,100 €",
+      style: {
+        fontSize: 28,
+        fill: 0x176914,
+        fontWeight: "600"
+      },
+      anchor: 0,
+      y: 0,
+      x: 205
+    })
+    textContainer.addChild(textMessageValue)
+
+    container.addChild(textContainer)
+
+    let textContainer2 = new Container()
+    textContainer2.position.x = -140
+    textContainer2.position.y = 30
+    let textMessage2 = new Text({
+      text: "from",
+      style: {
+        fontSize: 28,
+      },
+      anchor: 0,
+    })
+    textContainer2.addChild(textMessage2)
+
+    let textMessageValue2 = new Text({
+      text: "ICE FISHING LIVE",
+      style: {
+        fontSize: 28,
+        fill: 0xe0631d,
+        fontWeight: "600"
+      },
+      anchor: 0,
+      x: 70
+    })
+    textContainer2.addChild(textMessageValue2)
+    container.addChild(textContainer2)
+
     this.addChild(container)
     return container
   }
 
   async play() {
+    // DEBUG
+    // this.phone.alpha = 1
+    // this.phone.position.y = 200
+    // this.phone.playNotify()
+
+    this.whooshSound.play()
     let tl = gsap.timeline()
     let fishEndPosY = this.redFish.position.y + 100
     this.redFish.position.y = 500
@@ -153,6 +235,7 @@ export default class WinScene extends Container {
     tl.to(this.redFish, {
       y: fishEndPosY - 200,
       alpha: 1,
+      duration: 0.7,
       ease: "power1.out",
     }, 0)
 
@@ -167,8 +250,13 @@ export default class WinScene extends Container {
     // приземление рыбы
     tl.to(this.redFish, {
       y: fishEndPosY,
-      duration: 0.1,
+      duration: 0.15,
       ease: "power1.in",
+      stagger: {
+        onStart: () => {
+          this.hooraySound.play()
+        }
+      }
     })
 
     tl.to(this.iceBlock, {
@@ -180,33 +268,41 @@ export default class WinScene extends Container {
 
     await tl
 
-    let tl2 = gsap.timeline().delay(0)
+    let tl2 = gsap.timeline().delay(0.5)
     tl2.to(this.notify, {
       alpha: 1,
       ease: "elastic.out",
       duration: 0.6,
-    }, 0)
+    }, 0.3)
 
     tl2.to(this.notify.scale, {
       x: 1.2,
       y: 1.2,
       ease: "power1.in",
       duration: 0.5,
-    }, 0)
+
+      stagger: {
+        onStart: () => {
+          this.notifySound.play()
+        }
+      }
+    }, 0.3)
     tl2.to(this.notify.scale, {
       x: 1,
       y: 1,
       ease: "power1.out",
       duration: 0.3,
-    }, 0.5)
+    }, 0.8)
 
     await tl2
+
     this.playPhone()
   }
 
   async playPhone() {
     let tl = gsap.timeline().delay(2)
 
+    // Появление телефона
     tl.to(this.notify, {
       alpha: 0,
     }, 0)
@@ -215,13 +311,13 @@ export default class WinScene extends Container {
       alpha: 1,
     }, 0)
     await tl
-    await this.phone.playBalance()
+    await this.phone.playNotify()
 
     setTimeout(() => {
       this.emit("finished")
       gsap.to(this, {
         alpha: 0
       })
-    }, 1000)
+    }, 2000)
   }
 }

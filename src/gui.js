@@ -4,7 +4,7 @@ import { gsap } from "gsap/gsap-core"
 import { formatNumberWithCommas } from "./utils"
 
 export default class GuiComponent extends Container {
-  balanceValue = 0
+  balanceValue = 100
 
   constructor(props) {
     super()
@@ -17,7 +17,7 @@ export default class GuiComponent extends Container {
 
     this.leftCounter = this.createLabel("BALANCE")
     this.leftCounter.position.x = -650
-    this.balanceValueLabel = this.createCounter("12,000 €")
+    this.balanceValueLabel = this.createCounter("100 €")
     this.leftCounter.addChild(this.balanceValueLabel)
     this.balanceValueLabel.position.y = 35
     this.addChild(this.leftCounter)

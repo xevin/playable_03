@@ -13,6 +13,9 @@ export default class Phone extends Container {
     this.assets = props.assets
 
     this.position.y = 250
+    this.scale = 0.8
+
+    // что-то
     let scale = 1.5
 
     this.content = new Container({label: "Content"})
@@ -53,6 +56,137 @@ export default class Phone extends Container {
 
     this.content.addChild(this.createTopPanel())
     this.content.addChild(this.createMainPanel())
+    this.content.addChild(this.createBottomPanel())
+  }
+
+  createBottomPanel() {
+    let container = new Container()
+
+    let w = 600
+    let rectBg = new Graphics()
+    rectBg.roundRect(w/-2, 0, w, 500)
+    rectBg.fill(0x1c1d2d)
+    container.addChild(rectBg)
+
+    this.oldNotifyList = new Container()
+    let fishingNoty1 = this.createNotify(
+      "ICE Fishing LIVE",
+      "now",
+      "-20.00 €",
+      0xdddddd
+    )
+    fishingNoty1.position.y = 50
+    this.oldNotifyList.addChild(fishingNoty1)
+    fishingNoty1.addChild(new Sprite({
+      texture: this.assets.downloadLogo,
+      scale: 0.12,
+      x: -220,
+      y: 30,
+      anchor: 0.5
+    }))
+
+    let fishingNoty2 = this.createNotify(
+      "Street Food",
+      "Yesterday, 13:55",
+      "-105.00 €",
+      0x43489f
+    )
+    fishingNoty2.position.y = 200
+    this.oldNotifyList.addChild(fishingNoty2)
+    fishingNoty2.addChild(new Sprite({
+      texture: this.assets.iconFood,
+      scale: 0.7,
+      x: -220,
+      y: 30,
+      anchor: 0.5
+    }))
+    container.addChild(this.oldNotifyList)
+
+    this.newNotify = this.createNotify(
+      "ICE Fishing LIVE",
+      "now",
+      "+12100.00 €",
+      0xdddddd
+    )
+    this.newNotify.alpha = 0
+    this.newNotify.scale.set(0)
+    this.newNotify.position.y = 50
+    this.addChild(this.newNotify)
+    this.newNotify.addChild(new Sprite({
+      texture: this.assets.downloadLogo,
+      scale: 0.12,
+      x: -220,
+      y: 30,
+      anchor: 0.5
+    }))
+    container.addChild(this.newNotify)
+
+    return container
+  }
+
+  createNotify(text, dateText, value, iconColor=0xffffff) {
+    let container = new Container()
+
+    let date = new Text({
+      text: dateText,
+      style: {
+        fill: 0xaaaaaa,
+        fontSize: 24,
+      },
+      anchor: {
+        x: 0,
+        y: 0.5
+      },
+      x: -155,
+      y: 50,
+    })
+    container.addChild(date)
+
+    let label = new Text({
+      text: text,
+      style: {
+        fill: "white",
+        // fontWeight: "600",
+        align: "left",
+        fontSize: 32,
+      },
+      anchor: {
+        x: 0,
+        y: 0.5
+      },
+      x: -155,
+      y: 10,
+    })
+    container.addChild(label)
+
+    let balanceColor = value.startsWith("+") ? 0x30b829 : "red"
+
+    let balance = new Text({
+      text: value,
+      style: {
+        fill: balanceColor,
+        fontWeight: "600",
+        align: "right",
+        fontSize: 32,
+      },
+      anchor: {
+        x: 1,
+        y: 0.5
+      },
+      x: 280,
+      y: 20,
+    })
+    container.addChild(balance)
+
+    let _icon = new Circle({
+      x: -110,
+      y: 15,
+      radius: 50
+    })
+    _icon.fill(iconColor)
+    container.addChild(_icon)
+
+    return container
   }
 
   createIcon(texture, scale=0.3) {
@@ -220,6 +354,7 @@ export default class Phone extends Container {
   async playBalance() {
     gsap.to(this, {
       balanceValue: 12116,
+      duration: 1,
       stagger: {
         onUpdate: () => {
           this.balance.text = formatNumberWithCommas(parseInt(this.balanceValue, 10))
@@ -230,5 +365,35 @@ export default class Phone extends Container {
       x: this.balanceCents.position.x + 85
     })
     await gsap
+  }
+
+  async playNotify() {
+    let tl = gsap.timeline()
+
+    let duration = 0.7
+    tl.to(this.oldNotifyList, {
+      y: this.oldNotifyList.position.y + 160,
+      duration,
+      ease: "elastic",
+    })
+
+    tl.to(this.newNotify, {
+      alpha: 1
+    }, duration)
+
+    tl.to(this.newNotify.scale, {
+      x: 1,
+      y: 1,
+      ease: "elastic",
+      stagger: {
+        onStart: () => {
+          setTimeout(() => {
+            this.playBalance()
+          }, 250)
+        }
+      }
+    }, 1)
+
+    await tl
   }
 }

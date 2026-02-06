@@ -26,10 +26,8 @@ export default class FishingScene extends Container {
 
     this.addChild(this.createBonusLabel())
 
-    // this.playBonus()
-    // {label: "Fisher"}
+
     this.fisher = this.createFisher()
-    // this.fisher.position.y = 1300
     this.fisher.position.x = -310
     this.fisher.position.y = -330
     this.addChild(this.fisher)
@@ -40,14 +38,12 @@ export default class FishingScene extends Container {
     this.helicopter.alpha = 0.2
     this.helicopter.scale.set(0.8)
     this.addChild(this.helicopter)
-    // this.helicopter.play()
 
     this.helicopter2 = this.createHelicopter2()
     this.helicopter2.position.x = 500
     this.helicopter2.position.y = -320
     this.helicopter2.alpha = 0.2
     this.addChild(this.helicopter2)
-    // this.helicopter2.play()
 
     // Рыба
     let fishContainer = new Container({label: "FishContainer"})
@@ -109,7 +105,6 @@ export default class FishingScene extends Container {
     let frames = []
     let w = 270
     for(let i=0; i<43; i++) {
-      console.log("i", i*w)
       let frame = new Rectangle(i*w, 0, w, 512)
       let texture = new Texture({
         source: this.assets.fisherFrames,
@@ -136,7 +131,7 @@ export default class FishingScene extends Container {
     }
     let anim = new AnimatedSprite(frames)
     anim.anchor.set(0.5)
-    anim.scale.set(1.5)
+    anim.scale.set(1)
     anim.loop = false
     anim.animationSpeed = 0.1
     return anim
@@ -183,6 +178,7 @@ export default class FishingScene extends Container {
 
     await this.playFisher()
     await this.playHelicopter1()
+    await this.playHelicopter2()
     // await this.playBonus()
 
     this.emit("finished")
@@ -199,14 +195,10 @@ export default class FishingScene extends Container {
       alpha: 1,
       duration: 0.25,
     })
-    tl.to(this.helicopter.scale, {
-      x: 1,
-      y: 1,
-      duration: 0.5,
-    })
 
     tl.to(this.helicopter, {
       y: this.helicopter.position.y - 250,
+      x: this.helicopter.position.x - 100,
       duration: 2,
       stagger: {
         onStart: () => {
@@ -214,24 +206,82 @@ export default class FishingScene extends Container {
         }
       }
     })
+
     // вертик летит к рыбе
     tl.to(this.helicopter, {
       x: this.helicopter.position.x - 200,
       duration: 2,
-      stagger: {
-        // onStart: () => {
-        //   this.helicopter.play()
-        // }
-      }
+    })
+
+    // рыбу вытаскивает рыбак
+    tl.to(this.redFish, {
+      y: this.redFish.position.y - 200,
+      duration: 1.5
+    })
+
+    // рыба срывается
+    tl.to(this.redFish, {
+      y: this.redFish.position.y - 150,
+      duration: 0.5
     })
 
     // улетает
     tl.to(this.helicopter, {
       y: -2000,
       duration: 3,
-      delay: 2,
+      delay: 0.25,
     })
 
+    await tl
+  }
+
+  async playHelicopter2() {
+    let tl = gsap.timeline()
+    // вертолёт взлетает
+    tl.to(this.helicopter2, {
+      alpha: 1,
+      duration: 0.25,
+    })
+    tl.to(this.helicopter2.scale, {
+      x: 1,
+      y: 1,
+      duration: 0.5,
+    })
+
+    tl.to(this.helicopter2, {
+      y: this.helicopter2.position.y - 250,
+      duration: 2,
+      stagger: {
+        onStart: () => {
+          this.helicopter2.play()
+        }
+      }
+    })
+
+    // вертик летит к рыбе
+    tl.to(this.helicopter2, {
+      x: this.helicopter2.position.x - 700,
+      duration: 2,
+    })
+
+    // рыбу вытаскивает
+    tl.to(this.redFish, {
+      y: this.redFish.position.y - 200,
+      duration: 1.5
+    })
+
+    // рыба срывается
+    tl.to(this.redFish, {
+      y: this.redFish.position.y - 150,
+      duration: 0.5
+    })
+
+    // улетает
+    tl.to(this.helicopter2, {
+      y: -2000,
+      duration: 3,
+      delay: 0.25,
+    })
     await tl
   }
 

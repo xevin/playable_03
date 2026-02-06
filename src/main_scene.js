@@ -20,9 +20,6 @@ export default class MainScene extends Container {
     })
     this.addChild(this.wheelScene)
 
-    // DEBUG
-    // this.wheelScene.visible = false
-
     // scene 2
     this.logoScene = new LogoScene({ ...props})
     this.addChild(this.logoScene)
@@ -31,9 +28,6 @@ export default class MainScene extends Container {
       this.wheelScene.visible = false
       this.logoStopped()
     })
-
-    // DEBUG
-    // this.logoScene.visible = false
 
     // scene 3
     this.redFishScene = new RedFishScene({ ...props})
@@ -44,30 +38,16 @@ export default class MainScene extends Container {
       this.fishingScene.play()
     })
 
-    // DEBUG
-    // this.redFishScene.visible = false
-
 
     // scene 4
     this.fishingScene = new FishingScene({ ...props})
     this.fishingScene.on("finished", () => {
-      console.log("Fishing finished")
-      this.winScene.play()
+      this.winScenePlay()
     })
-    // DEBUG
-    // this.fishingScene.play()
-    // this.fishingScene.visible = false
-
     this.addChild(this.fishingScene)
 
-    // this.fishingScene.play()
     // scene 5
     this.winScene = new WinScene({ ...props})
-
-    // DEBUG
-    // this.winScene.visible = false
-    // this.winScene.play()
-
     this.winScene.on("finished", () => {
       this.emit("hideGui")
       this.downloadScene.play()
@@ -76,13 +56,25 @@ export default class MainScene extends Container {
 
     // scene 6
     this.downloadScene = new DownloadScene({ ...props})
+    this.addChild(this.downloadScene)
+
 
     // DEBUG
+
+    // this.wheelScene.visible = false
+    // this.logoScene.visible = false
+    // this.redFishScene.visible = false
+    // this.fishingScene.visible = false
+    // this.winScene.visible = false
     // this.downloadScene.visible = false
+
+    // this.fishingScene.play()
+    // setTimeout(() => {
+    //   this.winScenePlay()
+    // }, 100)
+
     // this.emit("hideGui")
     // this.downloadScene.play()
-
-    this.addChild(this.downloadScene)
   }
 
   wheelStopped() {
@@ -93,6 +85,14 @@ export default class MainScene extends Container {
   logoStopped() {
     console.log("IceFishing logo animation stopped")
     this.redFishScene.play()
+  }
+
+  winScenePlay() {
+    console.log("win scene play")
+    this.winScene.play()
+    setTimeout(() => {
+      this.emit("updateBalance", 12100)
+    }, 1000)
   }
 
   resize(data) {

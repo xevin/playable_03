@@ -1,7 +1,8 @@
 import { Container, Sprite, Text } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
-
+import { Howl } from "howler"
+import { sounds } from "../assets"
 
 export default class DownloadScene extends Container {
   constructor(props) {
@@ -12,6 +13,10 @@ export default class DownloadScene extends Container {
     this.position.x = Config.width / 2
     this.position.y = Config.height / 2
     this.alpha = 0
+
+    this.whooshSound = new Howl({
+      src: sounds.downloadWhoosh
+    })
 
     this.background = new Sprite({
       texture: this.assets.wheelBackground,
@@ -112,6 +117,7 @@ export default class DownloadScene extends Container {
   }
 
   async play() {
+    this.whooshSound.play()
     let tl = gsap.timeline()
 
     tl.to(this, {
