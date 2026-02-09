@@ -323,7 +323,16 @@ export default class WinScene extends Container {
   }
 
   resize(data) {
-    this.notify.position.y = -this.app.screen.height / 3
-    this.phone.scale.set(data.scaleContain - 0.2)
+    this.scale.set(data.scaleContain)
+    this.notify.position.y = -this.app.screen.height / 3 / data.scaleContain
+
+    let phoneScale = this.app.screen.height / 1500
+    this.phone.scale.set(phoneScale / this.phone.scale.y)
+
+    if(data.isPortrait) {
+      phoneScale = this.app.screen.height / 1500
+      phoneScale = phoneScale / this.phone.scale.x
+      this.phone.scale.set(phoneScale)
+    }
   }
 }

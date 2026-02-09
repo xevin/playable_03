@@ -23,6 +23,8 @@ export default class DownloadScene extends Container {
     })
     this.addChild(this.background)
 
+    this.content = new Container({label: "Content"})
+
     this.downloadButtonContainer = new Container({
       label: "DownloadButtonContainer",
       // y: 330,
@@ -55,7 +57,7 @@ export default class DownloadScene extends Container {
     })
 
     this.downloadButtonContainer.addChild(downloadText)
-    this.addChild(this.downloadButtonContainer)
+    this.content.addChild(this.downloadButtonContainer)
 
     this.logo = new Sprite({
       texture: this.assets.downloadLogo,
@@ -64,14 +66,14 @@ export default class DownloadScene extends Container {
       // scale: 0.8,
       scale: 0
     })
-    this.addChild(this.logo)
+    this.content.addChild(this.logo)
 
     this.text = new Container({
       label: "TextContainer",
       y: 800,
       alpha: 0,
     })
-    this.addChild(this.text)
+    this.content.addChild(this.text)
     let text = new Text({
       text: "1500 € +250 FS",
       style: {
@@ -106,6 +108,7 @@ export default class DownloadScene extends Container {
 
     this.text.addChild(textShadow)
     this.text.addChild(text)
+    this.addChild(this.content)
   }
 
   onClickDownload() {
@@ -147,5 +150,10 @@ export default class DownloadScene extends Container {
       ease: "elastic.out(1,0.5)"
     }, 1)
     await gsap
+  }
+
+  resize(data) {
+    this.background.scale.set(data.scaleCover)
+    this.content.scale.set(data.scaleContain)
   }
 }

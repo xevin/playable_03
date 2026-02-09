@@ -60,14 +60,15 @@ export default class MainScene extends Container {
 
 
     // DEBUG
-    this.wheelScene.visible = false
-    this.logoScene.visible = false
-    this.redFishScene.visible = false
-    this.fishingScene.visible = false
-    this.winScene.visible = true
+    // this.wheelScene.visible = false
+    // this.logoScene.visible = false
+    // this.redFishScene.visible = false
+    // this.fishingScene.visible = true
+    // this.winScene.visible = false
     // this.downloadScene.visible = false
-    this.winScene.play()
+    // this.winScene.play()
 
+    // this.logoScene.play()
     // this.fishingScene.play()
     // setTimeout(() => {
     //   this.winScenePlay()
@@ -97,15 +98,15 @@ export default class MainScene extends Container {
   }
 
   resize(data) {
-    console.log("MainScene resize()", data)
+    // console.log("MainScene resize()", data)
 
-    // let scale = data.scaleContain
-    // this.scale.set(scale)
     this.position.x = data.width / 2
     this.position.y = data.height / 2
 
     this.wheelScene.resize(data)
-    // this.wheelScene.visible = false
+    this.logoScene.resize(data)
+    this.fishingScene.resize(data)
     this.winScene.resize(data)
+    this.downloadScene.resize(data)
   }
 }

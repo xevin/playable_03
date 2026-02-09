@@ -159,7 +159,6 @@ export default class GuiComponent extends Container {
   }
 
   async playRedFishSquare() {
-    console.log("GUI.playRedFishSquare")
     let tl = gsap.timeline()
     this.redFishSquare.visible = true
     tl.to(this.redFishSquare, {
@@ -181,12 +180,13 @@ export default class GuiComponent extends Container {
   }
 
   resize(data) {
-    console.log("Gui.resize()", data)
-    let scale
     this.position.x = data.width / 2
     this.position.y = data.height
 
     this.scale.set(data.scaleContain)
+
+    // центр высоты экрана, с учётом масштабирования
+    this.redFishSquare.position.y = -(this.app.screen.height / 2) / data.scaleContain
 
     if(data.isPortrait) {
       this.leftCounter.position.x = -280

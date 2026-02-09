@@ -19,26 +19,26 @@ export default class WheelScene extends Container {
       src: sounds.wheelResult
     })
 
-    this.wheelContainer = new Container({label: "WheelContainer"})
-    this.addChild(this.wheelContainer)
-
-    let background = new Sprite({
+    this.background = new Sprite({
       texture: this.assets.wheelBackground,
       anchor: 0.5,
       scale: 0.98,
     })
-    this.wheelContainer.addChild(background)
+    this.addChild(this.background)
+
+    this.wheelContainer = new Container({label: "WheelContainer"})
+    this.addChild(this.wheelContainer)
 
     this.wheel = new Sprite(this.assets.wheel)
     this.wheel.anchor.set(0.5)
-    this.wheel.position.y = -70
+    // this.wheelContainer.position.y = -70
     this.wheel.scale.set(0.8)
     this.wheelContainer.addChild(this.wheel)
 
     this.button = new Sprite(this.assets.wheelButton)
     this.button.anchor.set(0.5)
     this.button.scale.set(0.8)
-    this.button.position.y = -70
+    // this.button.position.y = -70
     this.button.eventMode = "static"
     this.button.on("pointerdown", () => {
       this.rollWheel()
@@ -49,7 +49,7 @@ export default class WheelScene extends Container {
       texture: this.assets.wheelArrow,
       anchor: 0.5,
       scale: 0.8,
-      y: -490,
+      y: - this.wheel.height/2,
     })
     this.wheelContainer.addChild(this.arrow)
 
@@ -70,7 +70,7 @@ export default class WheelScene extends Container {
     // this.pointer.anchor.set(0.5)
     // this.pointer.angle = -45
     this.pointer.position.x = 50
-    this.pointer.position.y = -35
+    this.pointer.position.y = 35
     this.addChild(this.pointer)
 
     gsap.to(this.pointer, {
@@ -118,7 +118,6 @@ export default class WheelScene extends Container {
     let positions = [-260, 0, 260]
     for(let i=0; i<3; i++) {
       let _name = "fish" + capitalizeFirstLetter(colors[i]) + "Square"
-      console.log("fish name", _name)
       let fishSquare = new Sprite(this.assets[_name])
       fishSquare.scale.set(0.47)
       fishSquare.anchor.set(0.5, 0)
@@ -174,13 +173,13 @@ export default class WheelScene extends Container {
 
     this.rollWheelSound.play()
     tl.to(this.wheelContainer.scale, {
-      x: 1.45,
-      y: 1.45,
+      x: this.wheelContainer.scale.x * 1.4,
+      y: this.wheelContainer.scale.y * 1.4,
       duration: 2,
     }, 0.15)
 
     tl.to(this.wheelContainer, {
-      y: this.wheelContainer.position.y+150,
+      y: this.wheelContainer.position.y + (150 * this.wheelContainer.scale.x),
       duration: 2,
     }, 0.15)
 
@@ -219,16 +218,21 @@ export default class WheelScene extends Container {
     let scale = data.scaleCover
     this.wheelContainer.scale.set(scale)
 
+    this.pointer.scale.set(data.scaleContain)
+    let bgScaleH = data.height / 2000
+    let bgScaleW = data.width / 2000
+    this.background.scale.set(Math.max(bgScaleH, bgScaleW))
+
     if(data.isPortrait) {
       let bottomPanelScaleX = data.width / 1024
       let bottomPanelScaleY = data.height / 1366
-      let bottomPanelScale = Math.max(bottomPanelScaleX, bottomPanelScaleY)
-      // this.bottomPanel.scale.set(bottomPanelScale)
-      this.bottomPanel.position.y = data.height / 4
+      let bottomPanelScale = Math.min(bottomPanelScaleX, bottomPanelScaleY)
+      this.bottomPanel.scale.set(bottomPanelScale)
+      this.bottomPanel.position.y = data.height / 7
     } else {
       this.wheelContainer.scale.set(data.scaleContain)
-      // this.bottomPanel.scale.set(0.5)
-      this.bottomPanel.position.y = data.height / 13
+      this.bottomPanel.scale.set(data.scaleContain)
+      this.bottomPanel.position.y = data.height / 7
     }
   }
 }

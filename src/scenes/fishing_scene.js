@@ -1,6 +1,7 @@
 import { AnimatedSprite, BlurFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
+import Hook from "./hook";
 
 
 export default class FishingScene extends Container {
@@ -13,7 +14,8 @@ export default class FishingScene extends Container {
     this.assets = props.assets
 
     this.position.x = 0 //Config.width / 2
-    this.position.y = -Config.height*2
+    this.position.y = -this.app.screen.height*2
+    // this.position.y = -this.app.screenConfig.height*2
     this.background = new Sprite(this.assets.fishingBackground)
     this.background.anchor.set(0.5)
     this.background.scale.set(0.8)
@@ -24,24 +26,24 @@ export default class FishingScene extends Container {
 
     this.addChild(this.background)
 
-    this.addChild(this.createBonusLabel())
-
+    this.bonusContainer = this.createBonusLabel()
+    this.addChild(this.bonusContainer)
 
     this.fisher = this.createFisher()
-    this.fisher.position.x = -310
+    this.fisher.position.x = -290
     this.fisher.position.y = -330
     this.addChild(this.fisher)
 
     this.helicopter = this.createHelicopter()
     this.helicopter.position.x = 200
-    this.helicopter.position.y = -200
+    this.helicopter.position.y = -190
     this.helicopter.alpha = 0.2
     this.helicopter.scale.set(0.8)
     this.addChild(this.helicopter)
 
     this.helicopter2 = this.createHelicopter2()
-    this.helicopter2.position.x = 500
-    this.helicopter2.position.y = -320
+    this.helicopter2.position.x = 700
+    this.helicopter2.position.y = -200
     this.helicopter2.alpha = 0.2
     this.addChild(this.helicopter2)
 
@@ -134,6 +136,10 @@ export default class FishingScene extends Container {
     anim.scale.set(1)
     anim.loop = false
     anim.animationSpeed = 0.1
+    this.helicopterOneHook = new Hook({assets: this.assets})
+    this.helicopterOneHook.position.y = 50
+    anim.addChild(this.helicopterOneHook)
+
     return anim
   }
 
@@ -161,7 +167,13 @@ export default class FishingScene extends Container {
 
     let anim = new AnimatedSprite(frames)
     anim.loop = true
+    anim.anchor.set(0.5)
     anim.animationSpeed = 0.2
+
+    this.helicopterTwoHook = new Hook({assets: this.assets})
+    this.helicopterTwoHook.position.y = 80
+    anim.addChild(this.helicopterTwoHook)
+
     return anim
   }
 
@@ -171,11 +183,12 @@ export default class FishingScene extends Container {
 
   async play() {
     // Появление сцены
-    gsap.to(this, {
+    let tl = gsap.timeline()
+    tl.to(this, {
       y: 0,
       duration: 1.5,
     })
-    await gsap
+    await tl
 
     await this.playFisher()
     await this.playHelicopter1()
@@ -199,38 +212,46 @@ export default class FishingScene extends Container {
 
     tl.to(this.helicopter, {
       y: this.helicopter.position.y - 250,
-      x: this.helicopter.position.x - 100,
+      x: this.helicopter.position.x - 200,
       duration: 2,
       stagger: {
         onStart: () => {
           this.helicopter.play()
+        },
+        onComplete: () => {
+          this.helicopterOneHook.playDown(0.5, 500)
         }
       }
-    })
+    }, 0.25)
 
-    // вертик летит к рыбе
-    tl.to(this.helicopter, {
-      x: this.helicopter.position.x - 200,
-      duration: 2,
-    })
-
-    // рыбу вытаскивает рыбак
+    // рыбу вытаскивает
     tl.to(this.redFish, {
       y: this.redFish.position.y - 200,
-      duration: 1.5
+      duration: 1.5,
+      delay: 0.6,
+      stagger: {
+        onStart: () => {
+          this.helicopterOneHook.playUp(1.5, 300)
+        }
+      }
     })
 
     // рыба срывается
     tl.to(this.redFish, {
       y: this.redFish.position.y - 150,
-      duration: 0.5
+      duration: 0.5,
+      stagger: {
+        onStart: () => {
+          this.helicopterOneHook.playUp(0.25)
+        }
+      }
     })
 
     // улетает
     tl.to(this.helicopter, {
-      y: -2000,
-      duration: 3,
-      delay: 0.25,
+      y: -1000,
+      duration: 2,
+      delay: 0.2,
     })
 
     await tl
@@ -243,6 +264,7 @@ export default class FishingScene extends Container {
       alpha: 1,
       duration: 0.25,
     })
+
     tl.to(this.helicopter2.scale, {
       x: 1,
       y: 1,
@@ -255,7 +277,7 @@ export default class FishingScene extends Container {
       stagger: {
         onStart: () => {
           this.helicopter2.play()
-        }
+        },
       }
     })
 
@@ -263,18 +285,32 @@ export default class FishingScene extends Container {
     tl.to(this.helicopter2, {
       x: this.helicopter2.position.x - 700,
       duration: 2,
+      stagger: {
+        onComplete: () => {
+          this.helicopterTwoHook.playDown(0.5, 270)
+        }
+      }
     })
 
     // рыбу вытаскивает
     tl.to(this.redFish, {
       y: this.redFish.position.y - 200,
-      duration: 1.5
+      duration: 1.5,
+      delay: 0.6,
+      stagger: {
+        onStart: () => {
+          this.helicopterTwoHook.playUp(1.5, 90)
+        },
+        onComplete: () => {
+          this.helicopterTwoHook.playUp(0.15, 0)
+        }
+      }
     })
 
     // рыба срывается
     tl.to(this.redFish, {
       y: this.redFish.position.y - 150,
-      duration: 0.5
+      duration: 0.5,
     })
 
     // улетает
@@ -348,5 +384,17 @@ export default class FishingScene extends Container {
     })
 
     await tl
+  }
+
+  resize(data) {
+    this.scale.set(data.scaleContain)
+    let posY = (this.app.screen.height * 0.4) / data.scaleContain
+
+    if(data.isPortrait) {
+      this.scale.set(data.scaleCover)
+      posY = (this.app.screen.height * 0.4) / data.scaleCover
+    }
+
+    this.bonusContainer.position.y = posY
   }
 }

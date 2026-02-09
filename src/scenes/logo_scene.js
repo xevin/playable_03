@@ -39,8 +39,8 @@ export default class LogoScene extends Container {
     }, fadeDuration - 0.4)
 
     tl.to(this.redFishSquare.scale, {
-      x: 1.2,
-      y: 1.2,
+      x: this.scale.x * 1.2,
+      y: this.scale.y * 1.2,
       yoyo: true,
       repeat: 1,
       duration: 0.35,
@@ -48,12 +48,19 @@ export default class LogoScene extends Container {
 
     await tl
     setTimeout(() => {
-      this.redFishSquare.visible = false
       this.emit("finished")
+      this.redFishSquare.visible = false
       gsap.to(this, {
         alpha: 0,
         duration: 1.4,
       })
     }, 1000)
+  }
+
+  resize(data) {
+    this.scale.set(data.scaleCover)
+    this.scaleCover = data.scaleCover
+    let s = this.redFishSquare.scale.x
+    this.redFishSquare.scale.set(s * data.scaleCover * 0.8)
   }
 }
