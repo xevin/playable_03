@@ -172,7 +172,8 @@ export default class FishingScene extends Container {
   async play() {
     // Появление сцены
     gsap.to(this, {
-      y: 0 //Config.height / 2,
+      y: 0,
+      duration: 1.5,
     })
     await gsap
 

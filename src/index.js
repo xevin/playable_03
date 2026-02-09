@@ -4,7 +4,6 @@ import GuiComponent from "./gui";
 import MainScene from "./main_scene";
 import { loadTextureFromBase64, loadCustomFont } from "./utils"
 import { images, fontData, fontData2 } from "./assets"
-import { initDevtools } from "@pixi/devtools"
 // import { sdk } from '@smoud/playable-sdk';
 
 let assetsLoad = async () => {
@@ -31,14 +30,14 @@ const initApp = async () => {
   });
   gameWrapper.appendChild(app.canvas)
 
+  // для плагина PixiJS в браузере
+  globalThis.__PIXI_APP__ = app;
 
   // --- Ассеты
   const assets = await assetsLoad()
   await loadCustomFont(fontData.src, "CustomFont")
   await loadCustomFont(fontData2.src, "CustomFont2")
 
-  // для плагина в браузере
-  initDevtools({app})
 
   // let dbg = new Graphics()
   // dbg.rect(0, 0, Config.width, Config.height)

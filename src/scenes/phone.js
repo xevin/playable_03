@@ -1,6 +1,8 @@
 import { Container, Sprite, Graphics, FillGradient, Text } from "pixi.js"
 import { gsap } from "gsap/gsap-core"
 import { createCircle, formatNumberWithCommas } from "../utils"
+import { Howl } from "howler"
+import { sounds } from "../assets"
 
 export default class Phone extends Container {
   balanceValue = 0
@@ -11,7 +13,10 @@ export default class Phone extends Container {
     this.assets = props.assets
 
     this.position.y = 250
-    this.scale = 0.8
+
+    this.notifySound = new Howl({
+      src: sounds.phoneAppInsideNotify
+    })
 
     // что-то
     let scale = 1.5
@@ -62,9 +67,16 @@ export default class Phone extends Container {
 
     let w = 600
     let rectBg = new Graphics()
-    rectBg.roundRect(w/-2, 0, w, 700)
+    rectBg.roundRect(w/-2, -20, w, 700, 45)
     rectBg.fill(0x1c1d2d)
     container.addChild(rectBg)
+
+    let handlerRect = new Graphics()
+    handlerRect.roundRect(-40, 0, 80, 7)
+    handlerRect.fill(0xFFFFFF)
+    handlerRect.alpha = 0.65
+
+    container.addChild(handlerRect)
 
     this.oldNotifyList = new Container()
     let fishingNoty1 = this.createNotify(
@@ -103,7 +115,7 @@ export default class Phone extends Container {
     this.newNotify = this.createNotify(
       "ICE Fishing LIVE",
       "now",
-      "+12100.00 €",
+      "+12,100.00 €",
       0xdddddd
     )
     this.newNotify.alpha = 0
@@ -320,10 +332,10 @@ export default class Phone extends Container {
     let circle1 = createCircle(0, 170, 5, 0xffffff)
     container.addChild(circle1)
 
-    let circle2 = createCircle(-20, 170, 9, 0xffffff)
+    let circle2 = createCircle(-25, 170, 9, 0xffffff)
     container.addChild(circle2)
 
-    let circle3 = createCircle(20, 170, 5, 0xffffff)
+    let circle3 = createCircle(25, 170, 5, 0xffffff)
     container.addChild(circle3)
 
     return container
@@ -348,30 +360,33 @@ export default class Phone extends Container {
   async playNotify() {
     let tl = gsap.timeline()
 
-    let duration = 0.9
+    let duration = 0.7
     tl.to(this.oldNotifyList, {
       y: this.oldNotifyList.position.y + 160,
       duration,
-      ease: "elastic.out",
+      ease: "power4.out",
     })
 
     tl.to(this.newNotify, {
-      alpha: 1
-    }, duration)
+      alpha: 1,
+      duration: 0.8,
+    }, duration-0.3)
 
     tl.to(this.newNotify.scale, {
       x: 1,
       y: 1,
       duration: 0.8,
-      ease: "elastic.out",
+      ease: "elastic.out(1,0.5)",
       stagger: {
         onStart: () => {
+          this.notifySound.play()
+
           setTimeout(() => {
             this.playBalance()
           }, 250)
         }
       }
-    }, 1)
+    }, duration-0.3)
 
     await tl
   }

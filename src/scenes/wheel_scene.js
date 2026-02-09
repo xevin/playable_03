@@ -15,6 +15,9 @@ export default class WheelScene extends Container {
     this.rollWheelSound = new Howl({
       src: sounds.wheelRoll
     })
+    this.wheelResultSound = new Howl({
+      src: sounds.wheelResult
+    })
 
     this.wheelContainer = new Container({label: "WheelContainer"})
     this.addChild(this.wheelContainer)
@@ -121,12 +124,22 @@ export default class WheelScene extends Container {
       fishSquare.anchor.set(0.5, 0)
       fishSquare.position.x = positions[i]
       container.addChild(fishSquare)
+
+      // На красном квадрате должна быть фишка (ставка)
+      if(colors[i] === "red") {
+        let chip = this.createChip(100, "purple")
+        chip.position.x = fishSquare.position.x + fishSquare.width * 0.35
+        chip.position.y = fishSquare.position.y + fishSquare.height / 1.25
+        chip.scale.set(0.5)
+        container.addChild(chip)
+      }
     }
 
     let colors2 = ["gray", "orange", "black", "red", "green", "purple"]
     this.chipsContainer = new Container({
       y: 320
     })
+
     container.addChild(this.chipsContainer)
     // this.addChild(this.chipsContainer)
     let chipsValue = [1,2,5,10,50,100]
@@ -195,7 +208,10 @@ export default class WheelScene extends Container {
     }, 0)
 
     await tl
-    this.emit("wheelStopped")
+    this.wheelResultSound.play()
+    setTimeout(() => {
+      this.emit("wheelStopped")
+    }, 250)
   }
 
   resize(data) {

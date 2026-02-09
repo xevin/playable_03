@@ -1,5 +1,4 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js"
-import Circle from "./components/circle";
 import Config from "./config"
 import { gsap } from "gsap/gsap-core"
 import { formatNumberWithCommas } from "./utils"
@@ -66,7 +65,8 @@ export default class GuiComponent extends Container {
     this.redFishSquare.scale.set(0.47)
 
     this.redFishSquare.position.x = 0
-    this.redFishSquare.position.y = -480
+    // Так как центр GUI внизу экрана, то -this.position.y / 2 -- это центр экрана
+    this.redFishSquare.position.y = -(this.app.screen.height / 2)
     this.redFishSquare.angle = 30
     this.redFishSquare.visible = false
 
@@ -87,7 +87,7 @@ export default class GuiComponent extends Container {
           y: 0,
         }
       })
-      disclaimerText.position.y = 60
+      disclaimerText.position.y = -40
       this.addChild(disclaimerText)
     }
   }

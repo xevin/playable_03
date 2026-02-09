@@ -46,6 +46,7 @@ export default class WinScene extends Container {
 
     this.phone = new Phone({...props})
     this.phone.position.y = 1000
+    this.phone.scale.set(0.8)
     this.phone.alpha = 0
 
     this.addChild(this.phone)
@@ -131,7 +132,7 @@ export default class WinScene extends Container {
 
   createNotify() {
     let container = new Container({label: "NotifyContainer"})
-    container.position.y = -400
+    container.position.y = -this.app.screen.height / 3 // -400
     container.scale.set(1)
     let background = new Graphics({label: "NotifyBackground"})
     let bgWidth = 600
@@ -307,7 +308,7 @@ export default class WinScene extends Container {
       alpha: 0,
     }, 0)
     tl.to(this.phone, {
-      y: 200,
+      y: this.app.screen.height / 10,
       alpha: 1,
     }, 0)
     await tl
@@ -319,5 +320,10 @@ export default class WinScene extends Container {
         alpha: 0
       })
     }, 2000)
+  }
+
+  resize(data) {
+    this.notify.position.y = -this.app.screen.height / 3
+    this.phone.scale.set(data.scaleContain - 0.2)
   }
 }

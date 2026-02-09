@@ -10,7 +10,7 @@ export default class RedFishScene extends Container {
 
     this.layer02 = this.createLayer02()
 
-    this.layer02.position.x = -this.app.stage.width/2
+    this.layer02.position.x = -this.app.screen.width/2
     this.layer02.position.y = 0
     this.layer02.tint = 0xcccccc
     this.layer02.scale.set(0.8)
@@ -18,7 +18,7 @@ export default class RedFishScene extends Container {
 
     this.layer01 = this.createLayer01()
 
-    this.layer01.position.x = this.app.stage.width/2
+    this.layer01.position.x = this.app.screen.width/2
     this.layer01.position.y = 0
     this.addChild(this.layer01)
 
@@ -26,7 +26,7 @@ export default class RedFishScene extends Container {
   }
 
   createFishLayer(configList) {
-    let container = new Container({label: "FishLayer01"})
+    let container = new Container({label: "FishLayer"})
 
     for(let i=0; i<configList.length; i++) {
       let config = configList[i]
@@ -205,21 +205,21 @@ export default class RedFishScene extends Container {
 
     tl.to(this.layer01, {
       x: -Config.width/2,
-      duration: 3.5,
+      duration: 5.5,
       ease: "none",
     }, 0)
 
     tl.to(this.layer02, {
       x: Config.width * 1.5,
-      duration: 5.5,
+      duration: 7.5,
       ease: "none",
     }, 0)
 
-    let startAway = 3
+    let startAway = 5
     // Уходим вниз
     tl.to(this, {
       x: -200,
-      duration: 0.5,
+      duration: 2,
       yoyo: true,
       repeat: 6,
       ease: "power1.inOut",
