@@ -1,6 +1,8 @@
 import { Container, Sprite, Text } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
+import { Howl } from "howler"
+import { sounds } from "../assets"
 
 export default class RedFishScene extends Container {
   constructor(props) {
@@ -23,6 +25,10 @@ export default class RedFishScene extends Container {
     this.addChild(this.layer01)
 
     this.alpha = 0
+
+    this.underWaterSound = new Howl({
+      src: sounds.underWater
+    })
   }
 
   createFishLayer(configList) {
@@ -199,6 +205,8 @@ export default class RedFishScene extends Container {
   async play() {
     let tl = gsap.timeline()
 
+    this.underWaterSound.play()
+
     tl.to(this, {
       alpha: 1
     })
@@ -226,7 +234,7 @@ export default class RedFishScene extends Container {
     }, startAway)
 
     tl.to(this, {
-      y: 2400,
+      y: this.app.screen.height * 1.5,
       duration: 2,
     }, startAway)
 
@@ -236,7 +244,10 @@ export default class RedFishScene extends Container {
       stagger: {
         onStart: () => {
           this.emit("away")
-          // console.log("away start")
+
+          setTimeout(() => {
+            this.underWaterSound.stop()
+          }, 250)
         }
       }
     }, startAway)

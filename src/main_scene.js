@@ -63,13 +63,13 @@ export default class MainScene extends Container {
     // this.wheelScene.visible = false
     // this.logoScene.visible = false
     // this.redFishScene.visible = false
-    // this.fishingScene.visible = true
+    // this.fishingScene.visible = false
     // this.winScene.visible = false
     // this.downloadScene.visible = false
-    // this.winScene.play()
 
     // this.logoScene.play()
     // this.fishingScene.play()
+    // this.winScene.play()
     // setTimeout(() => {
     //   this.winScenePlay()
     // }, 100)

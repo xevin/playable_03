@@ -2,6 +2,8 @@ import { AnimatedSprite, BlurFilter, Container, Graphics, Rectangle, Sprite, Tex
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import Hook from "./hook";
+import { Howl } from "howler"
+import { sounds } from "../assets"
 
 
 export default class FishingScene extends Container {
@@ -13,9 +15,22 @@ export default class FishingScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.position.x = 0 //Config.width / 2
+    this.position.x = 0
     this.position.y = -this.app.screen.height*2
-    // this.position.y = -this.app.screenConfig.height*2
+
+    this.windSound = new Howl({
+      src: sounds.wind
+    })
+    this.spinningSound = new Howl({
+      src: sounds.spinning
+    })
+    this.vertibirdSound = new Howl({
+      src: sounds.vertibird
+    })
+    this.vertibirdSound2 = new Howl({
+      src: sounds.vertibird
+    })
+
     this.background = new Sprite(this.assets.fishingBackground)
     this.background.anchor.set(0.5)
     this.background.scale.set(0.8)
@@ -183,6 +198,7 @@ export default class FishingScene extends Container {
 
   async play() {
     // Появление сцены
+    this.windSound.play()
     let tl = gsap.timeline()
     tl.to(this, {
       y: 0,
@@ -193,8 +209,8 @@ export default class FishingScene extends Container {
     await this.playFisher()
     await this.playHelicopter1()
     await this.playHelicopter2()
-    // await this.playBonus()
 
+    this.windSound.stop()
     this.emit("finished")
     await gsap.to(this.blur, {
       strength: 20
@@ -204,6 +220,7 @@ export default class FishingScene extends Container {
   async playHelicopter1() {
     let tl = gsap.timeline()
 
+    this.vertibirdSound.play()
     // вертолёт взлетает
     tl.to(this.helicopter, {
       alpha: 1,
@@ -232,6 +249,7 @@ export default class FishingScene extends Container {
       stagger: {
         onStart: () => {
           this.helicopterOneHook.playUp(1.5, 300)
+          this.playBonus(1.5, 58)
         }
       }
     })
@@ -252,6 +270,12 @@ export default class FishingScene extends Container {
       y: -1000,
       duration: 2,
       delay: 0.2,
+      stagger: {
+        onStart: () => {
+          this.vertibirdSound.fade(1, 0, 500)
+          // this.vertibirdSound.stop()
+        }
+      }
     })
 
     await tl
@@ -259,6 +283,7 @@ export default class FishingScene extends Container {
 
   async playHelicopter2() {
     let tl = gsap.timeline()
+    this.vertibirdSound2.play()
     // вертолёт взлетает
     tl.to(this.helicopter2, {
       alpha: 1,
@@ -300,6 +325,7 @@ export default class FishingScene extends Container {
       stagger: {
         onStart: () => {
           this.helicopterTwoHook.playUp(1.5, 90)
+          this.playBonus(1.5, 121)
         },
         onComplete: () => {
           this.helicopterTwoHook.playUp(0.15, 0)
@@ -315,67 +341,50 @@ export default class FishingScene extends Container {
 
     // улетает
     tl.to(this.helicopter2, {
-      y: -2000,
-      duration: 3,
+      y: -1200,
+      duration: 1.5,
       delay: 0.25,
+      stagger: {
+        onStart: () => {
+          this.vertibirdSound2.fade(1, 0, 500)
+        }
+      }
     })
     await tl
   }
 
   async playFisher() {
     this.fisher.play()
+    this.spinningSound.play()
     let tl = gsap.timeline()
 
-    tl.to(this, {
-      bonus: 13,
-      duration: 1.9,
-      stagger: {
-        onUpdate: () => {
-          this.updateBonusLabel(this.bonus)
-        }
-      }
-    }, 0)
+    this.playBonus(1.5, 12)
 
     // рыбу вытаскивает рыбак
     tl.to(this.redFish, {
       y: this.redFish.position.y - 200,
-      duration: 1.5
+      duration: 1.5,
+      stagger: {
+        onComplete: () => {
+          this.spinningSound.stop()
+        }
+      }
     }, 0)
 
     // рыба срывается
     tl.to(this.redFish, {
       y: this.redFish.position.y - 150,
-      duration: 0.5
+      duration: 0.5,
     })
 
     await tl
   }
 
-  async playBonus() {
+  async playBonus(duration, to) {
     let tl = gsap.timeline()
-    // this.fisher.play()
     tl.to(this, {
-      bonus: 13,
-      duration: 2,
-      stagger: {
-        onUpdate: () => {
-          this.updateBonusLabel(this.bonus)
-        }
-      }
-    })
-    tl.to(this, {
-      bonus: 58,
-      delay: 2,
-      duration: 4,
-      stagger: {
-        onUpdate: () => {
-          this.updateBonusLabel(this.bonus)
-        }
-      }
-    })
-    tl.to(this, {
-      bonus: 90,
-      duration: 3,
+      bonus: to,
+      duration: duration,
       stagger: {
         onUpdate: () => {
           this.updateBonusLabel(this.bonus)
@@ -391,8 +400,11 @@ export default class FishingScene extends Container {
     let posY = (this.app.screen.height * 0.4) / data.scaleContain
 
     if(data.isPortrait) {
-      this.scale.set(data.scaleCover)
-      posY = (this.app.screen.height * 0.4) / data.scaleCover
+      this.scale.set(data.scaleCover * 0.8)
+
+      posY = (this.app.screen.height / 2 / data.scaleCover) - 50 / data.scaleCover
+      let x = (this.app.screen.width / 2 / data.scaleCover) - 70 / data.scaleCover
+      this.bonusContainer.position.x = x
     }
 
     this.bonusContainer.position.y = posY

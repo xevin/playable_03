@@ -27,8 +27,8 @@ export default class DownloadScene extends Container {
 
     this.downloadButtonContainer = new Container({
       label: "DownloadButtonContainer",
-      // y: 330,
-      y: 700,
+      y: this.app.screen.height / 3,
+      alpha: 0,
     })
 
     this.downloadButtonContainer.eventMode = "static"
@@ -73,15 +73,17 @@ export default class DownloadScene extends Container {
       y: 800,
       alpha: 0,
     })
+    this.winPrizeText = "1500 € \n+250 FS"
     this.content.addChild(this.text)
-    let text = new Text({
-      text: "1500 € +250 FS",
+    this.textLabel = new Text({
+      text: this.winPrizeText,
       style: {
         fontFamily: "CustomFont",
         fontSize: 120,
         fill: 0xe0effb,
         stroke: 0x011f4d,
         strokeThickness: 8,
+        lineHeight: 0,
       },
       anchor: {
         x: 0.5,
@@ -89,8 +91,8 @@ export default class DownloadScene extends Container {
       },
       y: 0,
     })
-    let textShadow = new Text({
-      text: "1500 € +250 FS",
+    this.textShadowLabel = new Text({
+      text: this.winPrizeText,
       style: {
         fontFamily: "CustomFont",
         fontSize: 120,
@@ -106,8 +108,8 @@ export default class DownloadScene extends Container {
       x: 8
     })
 
-    this.text.addChild(textShadow)
-    this.text.addChild(text)
+    this.text.addChild(this.textShadowLabel)
+    this.text.addChild(this.textLabel)
     this.addChild(this.content)
   }
 
@@ -144,7 +146,7 @@ export default class DownloadScene extends Container {
     }, 0.7)
 
     tl.to(this.downloadButtonContainer, {
-      y: 330,
+      y: this.app.screen.height * 0.5,
       alpha: 1,
       duration: 1,
       ease: "elastic.out(1,0.5)"
@@ -155,5 +157,16 @@ export default class DownloadScene extends Container {
   resize(data) {
     this.background.scale.set(data.scaleCover)
     this.content.scale.set(data.scaleContain)
+
+    if (data.isPortrait) {
+      this.winPrizeText = "1500 € \n+250 FS"
+      this.logo.position.y = this.app.screen.height / -2
+    } else {
+      this.winPrizeText = "1500 € +250 FS"
+      this.logo.position.y = this.app.screen.height / -2
+    }
+
+    this.textLabel.text = this.winPrizeText
+    this.textShadowLabel.text = this.winPrizeText
   }
 }

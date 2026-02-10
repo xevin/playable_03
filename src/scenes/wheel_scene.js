@@ -12,6 +12,8 @@ export default class WheelScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
+    this.wheelAnimatedScale = 1.4
+
     this.rollWheelSound = new Howl({
       src: sounds.wheelRoll
     })
@@ -74,8 +76,8 @@ export default class WheelScene extends Container {
     this.addChild(this.pointer)
 
     gsap.to(this.pointer, {
-      x: this.pointer.position.x + 150,
-      y: this.pointer.position.y + 150,
+      x: this.pointer.position.x + 70,
+      y: this.pointer.position.y + 70,
       yoyo: true,
       repeat: -1
     })
@@ -173,26 +175,26 @@ export default class WheelScene extends Container {
 
     this.rollWheelSound.play()
     tl.to(this.wheelContainer.scale, {
-      x: this.wheelContainer.scale.x * 1.4,
-      y: this.wheelContainer.scale.y * 1.4,
+      x: this.wheelContainer.scale.x * this.wheelAnimatedScale,
+      y: this.wheelContainer.scale.y * this.wheelAnimatedScale,
       duration: 2,
     }, 0.15)
 
     tl.to(this.wheelContainer, {
-      y: this.wheelContainer.position.y + (150 * this.wheelContainer.scale.x),
+      y: this.wheelContainer.position.y + this.wheelAnimatedPosY,
       duration: 2,
     }, 0.15)
 
     // Крутим колесо
     tl.to(this.wheel, {
-      angle: 3073,
+      angle: 3163,
       duration: wheelRotateDuration,
       ease: "power4.out"
     }, 0.15)
 
     // чуток откручиваем колесо назад
     tl.to(this.wheel, {
-      angle: 3070,
+      angle: 3160,
       duration: 0.7,
       ease: "power1.inOut"
     }, wheelRotateDuration)
@@ -214,25 +216,29 @@ export default class WheelScene extends Container {
   }
 
   resize(data) {
-    console.log("wheel resize", data)
-    let scale = data.scaleCover
-    this.wheelContainer.scale.set(scale)
+    let scale = data.scaleContain
 
-    this.pointer.scale.set(data.scaleContain)
     let bgScaleH = data.height / 2000
     let bgScaleW = data.width / 2000
     this.background.scale.set(Math.max(bgScaleH, bgScaleW))
 
     if(data.isPortrait) {
+      this.wheelContainer.scale.set(scale * 1.3)
+      this.wheelAnimatedScale = 1.2
+      this.wheelAnimatedPosY = 0
       let bottomPanelScaleX = data.width / 1024
       let bottomPanelScaleY = data.height / 1366
       let bottomPanelScale = Math.min(bottomPanelScaleX, bottomPanelScaleY)
       this.bottomPanel.scale.set(bottomPanelScale)
-      this.bottomPanel.position.y = data.height / 7
+      this.bottomPanel.position.y = (data.height / 2) - this.bottomPanel.height - (180 * data.scaleContain)
+      this.pointer.scale.set(data.scaleContain)
     } else {
+      this.wheelAnimatedPosY = (150 * this.wheelContainer.scale.x)
+      this.wheelAnimatedScale = 1.4
       this.wheelContainer.scale.set(data.scaleContain)
       this.bottomPanel.scale.set(data.scaleContain)
       this.bottomPanel.position.y = data.height / 7
+      this.pointer.scale.set(0.5 * data.scaleContain)
     }
   }
 }
