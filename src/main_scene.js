@@ -76,7 +76,6 @@ export default class MainScene extends Container {
 
     // this.emit("hideGui")
     // this.downloadScene.play()
-
   }
 
   wheelStopped() {

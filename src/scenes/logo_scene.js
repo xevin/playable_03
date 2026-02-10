@@ -8,20 +8,27 @@ export default class LogoScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.background = new Sprite(this.assets.iceFishingBackground)
-    // this.background.position.x = Config.width / 2
-    // this.background.position.y = Config.height / 2
+    this.background = new Sprite(this.assets.iceFishingBg)
     this.background.anchor.set(0.5)
-    this.background.scale.set(1.4)
-    this.addChild(this.background)
     this.background.alpha = 0
+    this.addChild(this.background)
+
+    this.content = new Container()
+    this.addChild(this.content)
+
+    this.logo = new Sprite({
+      texture: this.assets.iceFishingLogo,
+      anchor: 0.5,
+      alpha: 0,
+    })
+    this.content.addChild(this.logo)
 
     this.redFishSquare = new Sprite(this.assets.fishRedSquare)
     this.redFishSquare.anchor.set(0.5)
     this.redFishSquare.scale.set(0.47)
     this.redFishSquare.position.x = Config.width / 2 + 280
     this.redFishSquare.position.y = 780
-    this.addChild(this.redFishSquare)
+    this.content.addChild(this.redFishSquare)
   }
 
   async play() {
@@ -31,6 +38,10 @@ export default class LogoScene extends Container {
       alpha: 1,
       duration: fadeDuration
     })
+    tl.to(this.logo, {
+      alpha: 1,
+      duration: fadeDuration
+    }, 0)
 
     tl.to(this.redFishSquare, {
       angle: 30,
@@ -58,9 +69,13 @@ export default class LogoScene extends Container {
   }
 
   resize(data) {
-    this.scale.set(data.scaleCover)
     this.scaleCover = data.scaleCover
-    let s = this.redFishSquare.scale.x
-    this.redFishSquare.scale.set(s * data.scaleCover * 0.8)
+    this.redFishSquare.scale.set(0.47 * data.scaleContain)
+
+    if(data.isPortrait) {
+      this.background.scale.set(data.height/1024)
+    } else {
+      this.background.scale.set(data.width/1024)
+    }
   }
 }

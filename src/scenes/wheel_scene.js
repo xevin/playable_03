@@ -47,11 +47,20 @@ export default class WheelScene extends Container {
     })
     this.wheelContainer.addChild(this.button)
 
+
+    this.stick = new Container()
+    this.stick.position.y = -this.wheel.height/2 + 30
+    let stickRect = new Graphics()
+    stickRect.roundRect(-4, 0, 8, 30, 8)
+    stickRect.fill(0xff0000)
+    this.stick.addChild(stickRect)
+    this.wheelContainer.addChild(this.stick)
+
     this.arrow = new Sprite({
       texture: this.assets.wheelArrow,
       anchor: 0.5,
       scale: 0.8,
-      y: - this.wheel.height/2,
+      y: - this.wheel.height/2 - 10,
     })
     this.wheelContainer.addChild(this.arrow)
 
@@ -180,6 +189,11 @@ export default class WheelScene extends Container {
       duration: 2,
     }, 0.15)
 
+    tl.to(this.stick, {
+      angle: -57,
+      duration: 0.25,
+    }, 0.15)
+
     tl.to(this.wheelContainer, {
       y: this.wheelContainer.position.y + this.wheelAnimatedPosY,
       duration: 2,
@@ -191,6 +205,12 @@ export default class WheelScene extends Container {
       duration: wheelRotateDuration,
       ease: "power4.out"
     }, 0.15)
+
+
+    tl.to(this.stick, {
+      angle: 0,
+      duration: 0.15,
+    }, wheelRotateDuration-0.3)
 
     // чуток откручиваем колесо назад
     tl.to(this.wheel, {

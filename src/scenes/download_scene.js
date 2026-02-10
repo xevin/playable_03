@@ -10,6 +10,7 @@ export default class DownloadScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
+    this.isPortrait = false
     this.alpha = 0
 
     this.whooshSound = new Howl({
@@ -56,60 +57,49 @@ export default class DownloadScene extends Container {
       // y: 700,
     })
 
+    this.dl = new Container()
+    this.content.addChild(this.dl)
     this.downloadButtonContainer.addChild(downloadText)
-    this.content.addChild(this.downloadButtonContainer)
+    this.dl.addChild(this.downloadButtonContainer)
 
     this.logo = new Sprite({
       texture: this.assets.downloadLogo,
       anchor: 0.5,
-      y: -200,
-      // scale: 0.8,
       scale: 0
     })
-    this.content.addChild(this.logo)
+    this.logoContainer = new Container()
+    this.logoContainer.addChild(this.logo)
+    this.content.addChild(this.logoContainer)
 
     this.text = new Container({
       label: "TextContainer",
       y: 800,
       alpha: 0,
     })
-    this.winPrizeText = "1500 € \n+250 FS"
     this.content.addChild(this.text)
-    this.textLabel = new Text({
-      text: this.winPrizeText,
-      style: {
-        fontFamily: "CustomFont",
-        fontSize: 120,
-        fill: 0xe0effb,
-        stroke: 0x011f4d,
-        strokeThickness: 8,
-        lineHeight: 0,
-      },
+
+    this.label250 = new Sprite({
+      texture: this.assets.downloadLabel250,
+      scale: 0.3,
+      x: 10,
       anchor: {
-        x: 0.5,
+        x: 0,
         y: 0.5,
-      },
-      y: 0,
+      }
     })
-    this.textShadowLabel = new Text({
-      text: this.winPrizeText,
-      style: {
-        fontFamily: "CustomFont",
-        fontSize: 120,
-        fill: 0x0e7bcd,
-        stroke: 0x011f4d,
-        strokeThickness: 8,
-      },
+    this.label1500 = new Sprite({
+      texture: this.assets.downloadLabel1500,
+      scale: 0.4,
+      x: -10,
       anchor: {
-        x: 0.5,
+        x: 1,
         y: 0.5,
-      },
-      y: 8,
-      x: 8
+      }
     })
 
-    this.text.addChild(this.textShadowLabel)
-    this.text.addChild(this.textLabel)
+    this.text.addChild(this.label250)
+    this.text.addChild(this.label1500)
+
     this.addChild(this.content)
   }
 
@@ -122,6 +112,8 @@ export default class DownloadScene extends Container {
   async play() {
     this.whooshSound.play()
     let tl = gsap.timeline()
+    this.downloadButtonContainer.position.y += 200
+    this.logo.position.y = 0
 
     tl.to(this, {
       alpha: 1
@@ -146,7 +138,7 @@ export default class DownloadScene extends Container {
     }, 0.7)
 
     tl.to(this.downloadButtonContainer, {
-      y: this.app.screen.height * 0.5,
+      y: 0,
       alpha: 1,
       duration: 1,
       ease: "elastic.out(1,0.5)"
@@ -155,18 +147,22 @@ export default class DownloadScene extends Container {
   }
 
   resize(data) {
+    this.isPortrait = data.isPortrait
     this.background.scale.set(data.scaleCover)
     this.content.scale.set(data.scaleContain)
 
     if (data.isPortrait) {
-      this.winPrizeText = "1500 € \n+250 FS"
-      this.logo.position.y = this.app.screen.height / -2
-    } else {
-      this.winPrizeText = "1500 € +250 FS"
-      this.logo.position.y = this.app.screen.height / -2
-    }
+      this.logoContainer.position.y = this.app.screen.height / -4 / this.content.scale.x
+      this.dl.position.y = this.app.screen.height / 4 / this.content.scale.x
 
-    this.textLabel.text = this.winPrizeText
-    this.textShadowLabel.text = this.winPrizeText
+      this.label250.anchor.set(0.5, 1)
+      this.label1500.anchor.set(0.5, 0)
+    } else {
+      this.logoContainer.position.y = (this.app.screen.height / -4  + 30) / this.content.scale.x
+      this.dl.position.y = this.app.screen.height * 0.3 / this.content.scale.x
+
+      this.label250.anchor.set(0, 0)
+      this.label1500.anchor.set(1, 0)
+    }
   }
 }
