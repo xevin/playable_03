@@ -3,6 +3,8 @@ import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import { Howl } from "howler"
 import { sounds } from "../assets"
+import { InstallManager } from "../components/InstallManager"
+import { sdk } from '@smoud/playable-sdk'
 
 export default class DownloadScene extends Container {
   constructor(props) {
@@ -58,7 +60,7 @@ export default class DownloadScene extends Container {
     })
 
     this.dl = new Container()
-    this.content.addChild(this.dl)
+
     this.downloadButtonContainer.addChild(downloadText)
     this.dl.addChild(this.downloadButtonContainer)
 
@@ -76,7 +78,6 @@ export default class DownloadScene extends Container {
       y: 800,
       alpha: 0,
     })
-    this.content.addChild(this.text)
 
     this.label250 = new Sprite({
       texture: this.assets.downloadLabel250,
@@ -101,12 +102,15 @@ export default class DownloadScene extends Container {
     this.text.addChild(this.label1500)
 
     this.addChild(this.content)
+    this.content.addChild(this.text)
+    this.content.addChild(this.dl)
+
+    this.installManager = new InstallManager()
   }
 
-  onClickDownload() {
-    if (window?.sdk) {
-      sdk.install()
-    }
+  async onClickDownload() {
+    await this.installManager.triggerSDKDownload()
+    sdk.install()
   }
 
   async play() {
@@ -155,8 +159,10 @@ export default class DownloadScene extends Container {
       this.logoContainer.position.y = this.app.screen.height / -4 / this.content.scale.x
       this.dl.position.y = this.app.screen.height / 4 / this.content.scale.x
 
-      this.label250.anchor.set(0.5, 1)
-      this.label1500.anchor.set(0.5, 0)
+      this.label250.anchor.set(0.5, 0)
+      this.label250.scale.set(0.7)
+      this.label1500.anchor.set(0.5, 1)
+      this.label1500.scale.set(0.7)
     } else {
       this.logoContainer.position.y = (this.app.screen.height / -4  + 30) / this.content.scale.x
       this.dl.position.y = this.app.screen.height * 0.3 / this.content.scale.x

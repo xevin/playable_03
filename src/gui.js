@@ -76,10 +76,11 @@ export default class GuiComponent extends Container {
       let disclaimerText = new Text({
         text: "For illustrative purposes only",
         style: {
+          fill: 0xFFFFFF,
           align: "center",
           stroke: {
             width: 4,
-            color: 0xFFFFFF,
+            color: 0x000000,
           },
         },
         anchor: {

@@ -4,7 +4,7 @@ import GuiComponent from "./gui";
 import MainScene from "./main_scene";
 import { loadTextureFromBase64, loadCustomFont } from "./utils"
 import { images, fontData, fontData2 } from "./assets"
-// import { sdk } from '@smoud/playable-sdk';
+import { sdk } from '@smoud/playable-sdk';
 
 let assetsLoad = async () => {
   let _images = {...images}
@@ -113,25 +113,7 @@ const initApp = async () => {
   resize()
 };
 
+sdk.init(() => {
+  initApp()
+})
 
-document.addEventListener('DOMContentLoaded', () => {
-  if (typeof sdk !== 'undefined' && sdk && sdk.init) {
-    try {
-      sdk.init(() => {
-        sdk.start();
-      });
-
-      sdk.on('resize', () => {});
-
-      sdk.on('finish', () => {});
-    } catch (error) {
-      console.error('Ошибка инициализации SDK:', error);
-    }
-  }
-
-  initApp();
-});
-
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-  setTimeout(() => {}, 1);
-}

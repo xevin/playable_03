@@ -269,33 +269,37 @@ export default class WinScene extends Container {
 
     await tl
 
-    let tl2 = gsap.timeline().delay(0.5)
-    tl2.to(this.notify, {
-      alpha: 1,
-      ease: "elastic.out",
-      duration: 0.6,
-    }, 0.3)
+    if (AD_NETWORK && AD_NETWORK === "ironsource") {
+      // без уведомления
+    } else {
+      let tl2 = gsap.timeline().delay(0.5)
+      tl2.to(this.notify, {
+        alpha: 1,
+        ease: "elastic.out",
+        duration: 0.6,
+      }, 0.3)
 
-    tl2.to(this.notify.scale, {
-      x: 1.2,
-      y: 1.2,
-      ease: "power1.in",
-      duration: 0.5,
+      tl2.to(this.notify.scale, {
+        x: 1.2,
+        y: 1.2,
+        ease: "power1.in",
+        duration: 0.5,
 
-      stagger: {
-        onStart: () => {
-          this.notifySound.play()
+        stagger: {
+          onStart: () => {
+            this.notifySound.play()
+          }
         }
-      }
-    }, 0.3)
-    tl2.to(this.notify.scale, {
-      x: 1,
-      y: 1,
-      ease: "power1.out",
-      duration: 0.3,
-    }, 0.8)
+      }, 0.3)
+      tl2.to(this.notify.scale, {
+        x: 1,
+        y: 1,
+        ease: "power1.out",
+        duration: 0.3,
+      }, 0.8)
 
-    await tl2
+      await tl2
+    }
 
     this.playPhone()
   }
@@ -307,6 +311,7 @@ export default class WinScene extends Container {
     tl.to(this.notify, {
       alpha: 0,
     }, 0)
+
     tl.to(this.phone, {
       y: this.app.screen.height / 10,
       alpha: 1,
@@ -324,17 +329,16 @@ export default class WinScene extends Container {
 
   resize(data) {
     this.scale.set(data.scaleContain)
+    let phoneScale = this.app.screen.height / 1500
+
+    this.phone.scale.set(0.8)
+
     this.notify.position.y = ((-this.app.screen.height / 2) + 50) / data.scaleContain
 
-    let phoneScale = this.app.screen.height / 1500
-    this.phone.scale.set(phoneScale / this.phone.scale.y)
-
     if(data.isPortrait) {
-      phoneScale = this.app.screen.height / 1500
-      phoneScale = phoneScale / this.phone.scale.x
-      this.phone.scale.set(phoneScale)
+      this.notify.position.y = ((-this.app.screen.height / 2) + 50) / data.scaleContain
 
-      // this.notify.scale.set(this.scale.x / data.scaleContain)
+      this.phone.scale.set(1)
     }
   }
 }
