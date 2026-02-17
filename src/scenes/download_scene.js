@@ -1,8 +1,6 @@
 import { Container, Sprite, Text } from "pixi.js"
-import Config from "../config"
 import { gsap } from "gsap/gsap-core"
-import { Howl } from "howler"
-import { sounds } from "../assets"
+import { sound } from "@pixi/sound"
 import { InstallManager } from "../components/InstallManager"
 import { sdk } from '@smoud/playable-sdk'
 
@@ -14,10 +12,6 @@ export default class DownloadScene extends Container {
 
     this.isPortrait = false
     this.alpha = 0
-
-    this.whooshSound = new Howl({
-      src: sounds.downloadWhoosh
-    })
 
     this.background = new Sprite({
       texture: this.assets.wheelBackground,
@@ -56,7 +50,6 @@ export default class DownloadScene extends Container {
         x: 0.5,
         y: 0.5,
       },
-      // y: 700,
     })
 
     this.dl = new Container()
@@ -114,7 +107,8 @@ export default class DownloadScene extends Container {
   }
 
   async play() {
-    this.whooshSound.play()
+    sound.play('downloadWhoosh')
+
     let tl = gsap.timeline()
     this.downloadButtonContainer.position.y += 200
     this.logo.position.y = 0

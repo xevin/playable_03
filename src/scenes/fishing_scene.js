@@ -1,10 +1,8 @@
 import { AnimatedSprite, BlurFilter, Container, Graphics, Rectangle, Sprite, Text, Texture } from "pixi.js"
 import Config from "../config"
 import { gsap } from "gsap/gsap-core"
-import Hook from "./hook";
-import { Howl } from "howler"
-import { sounds } from "../assets"
-
+import Hook from "./hook"
+import { sound } from "@pixi/sound"
 
 export default class FishingScene extends Container {
   bonus = 1
@@ -18,18 +16,9 @@ export default class FishingScene extends Container {
     this.position.x = 0
     this.position.y = -this.app.screen.height*2
 
-    this.windSound = new Howl({
-      src: sounds.wind
-    })
-    this.spinningSound = new Howl({
-      src: sounds.spinning
-    })
-    this.vertibirdSound = new Howl({
-      src: sounds.vertibird
-    })
-    this.vertibirdSound2 = new Howl({
-      src: sounds.vertibird
-    })
+    // Для управления отдельными экземплярами звуков сохраняем ссылки
+    this.vertibirdSound = null
+    this.vertibirdSound2 = null
 
     this.background = new Sprite(this.assets.fishingBackground)
     this.background.anchor.set(0.5)
@@ -62,15 +51,12 @@ export default class FishingScene extends Container {
     this.helicopter2.alpha = 0.2
     this.addChild(this.helicopter2)
 
-    // Рыба
     let fishContainer = new Container({label: "FishContainer"})
     fishContainer.position.x = 0
     fishContainer.position.y = -100
     fishContainer.scale.set(0.8)
     let fishMask = new Graphics({label: "FishMask"})
     fishMask.circle(0, 0, 300).fill(0xffffff)
-    // fishMask.alpha = 0.5
-    // fishContainer.mask = fishMask
     fishContainer.addChild(fishMask)
     this.addChild(fishContainer)
 
@@ -197,8 +183,8 @@ export default class FishingScene extends Container {
   }
 
   async play() {
-    // Появление сцены
-    this.windSound.play()
+    sound.play('wind', { loop: true })   // запускаем с зацикливанием
+
     let tl = gsap.timeline()
     tl.to(this, {
       y: 0,
@@ -210,7 +196,10 @@ export default class FishingScene extends Container {
     await this.playHelicopter1()
     await this.playHelicopter2()
 
-    this.windSound.stop()
+    sound.stop('wind')
+    // if (this.windSound) {
+    //   this.windSound.stop()
+    // }
     this.emit("finished")
     await gsap.to(this.blur, {
       strength: 20
@@ -220,8 +209,8 @@ export default class FishingScene extends Container {
   async playHelicopter1() {
     let tl = gsap.timeline()
 
-    this.vertibirdSound.play()
-    // вертолёт взлетает
+    sound.play('vertibird')
+
     tl.to(this.helicopter, {
       alpha: 1,
       duration: 0.25,
@@ -241,7 +230,6 @@ export default class FishingScene extends Container {
       }
     }, 0.25)
 
-    // рыбу вытаскивает
     tl.to(this.redFish, {
       y: this.redFish.position.y - 200,
       duration: 1.5,
@@ -254,7 +242,6 @@ export default class FishingScene extends Container {
       }
     })
 
-    // рыба срывается
     tl.to(this.redFish, {
       y: this.redFish.position.y - 150,
       duration: 0.5,
@@ -265,15 +252,16 @@ export default class FishingScene extends Container {
       }
     })
 
-    // улетает
     tl.to(this.helicopter, {
       y: -1000,
       duration: 2,
       delay: 0.2,
       stagger: {
         onStart: () => {
-          this.vertibirdSound.fade(1, 0, 500)
-          // this.vertibirdSound.stop()
+          sound.play('vertibird')
+          // if (this.vertibirdSound) {
+          //   this.vertibirdSound.fade(1, 0, 500)
+          // }
         }
       }
     })
@@ -283,8 +271,8 @@ export default class FishingScene extends Container {
 
   async playHelicopter2() {
     let tl = gsap.timeline()
-    this.vertibirdSound2.play()
-    // вертолёт взлетает
+    sound.play('vertibird')
+
     tl.to(this.helicopter2, {
       alpha: 1,
       duration: 0.25,
@@ -346,7 +334,10 @@ export default class FishingScene extends Container {
       delay: 0.25,
       stagger: {
         onStart: () => {
-          this.vertibirdSound2.fade(1, 0, 500)
+          sound.play('vertibird')
+          // if (this.vertibirdSound2) {
+          //   this.vertibirdSound2.fade(1, 0, 500)
+          // }
         }
       }
     })
@@ -355,23 +346,22 @@ export default class FishingScene extends Container {
 
   async playFisher() {
     this.fisher.play()
-    this.spinningSound.play()
+    sound.play('spinning')
+
     let tl = gsap.timeline()
 
     this.playBonus(1.5, 12)
 
-    // рыбу вытаскивает рыбак
     tl.to(this.redFish, {
       y: this.redFish.position.y - 200,
       duration: 1.5,
       stagger: {
         onComplete: () => {
-          this.spinningSound.stop()
+          sound.stop('spinning')
         }
       }
     }, 0)
 
-    // рыба срывается
     tl.to(this.redFish, {
       y: this.redFish.position.y - 150,
       duration: 0.5,

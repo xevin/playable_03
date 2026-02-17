@@ -1,8 +1,7 @@
 import { Container, Sprite, Graphics, FillGradient, Text } from "pixi.js"
 import { gsap } from "gsap/gsap-core"
 import { createCircle, formatNumberWithCommas } from "../utils"
-import { Howl } from "howler"
-import { sounds } from "../assets"
+import { sound } from "@pixi/sound"
 
 export default class Phone extends Container {
   balanceValue = 0
@@ -14,11 +13,6 @@ export default class Phone extends Container {
 
     this.position.y = 250
 
-    this.notifySound = new Howl({
-      src: sounds.phoneAppInsideNotify
-    })
-
-    // что-то
     let scale = 1.5
 
     this.content = new Container({label: "Content"})
@@ -156,7 +150,6 @@ export default class Phone extends Container {
       text: text,
       style: {
         fill: "white",
-        // fontWeight: "600",
         align: "left",
         fontSize: 32,
       },
@@ -317,7 +310,6 @@ export default class Phone extends Container {
       style: {
         fill: 0xffffff,
         align: "center",
-        // fontSize: 20,
       },
       anchor: 0.5,
       y: accountsY
@@ -379,8 +371,7 @@ export default class Phone extends Container {
       ease: "elastic.out(1,0.5)",
       stagger: {
         onStart: () => {
-          this.notifySound.play()
-
+          sound.play('phoneAppInsideNotify')
           setTimeout(() => {
             this.playBalance()
           }, 250)

@@ -1,9 +1,7 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js"
-import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import Phone from "./phone"
-import { Howl } from "howler"
-import { sounds } from "../assets"
+import { sound } from "@pixi/sound"
 
 const winFontStyle = {
   fontFamily: "CustomFont",
@@ -26,18 +24,8 @@ export default class WinScene extends Container {
     this.app = props.app
     this.assets = props.assets
 
-    this.whooshSound = new Howl({
-      src: sounds.winWhoosh,
-    })
-    this.hooraySound = new Howl({
-      src: sounds.winHooray,
-    })
-    this.notifySound = new Howl({
-      src: sounds.phoneNotify,
-    })
-    // this.addChild()
-    this.position.x = 0 //Config.width / 2
-    this.position.y = 0 //Config.height / 2
+    this.position.x = 0
+    this.position.y = 0
 
     this.createIceBlock()
 
@@ -132,7 +120,7 @@ export default class WinScene extends Container {
 
   createNotify() {
     let container = new Container({label: "NotifyContainer"})
-    container.position.y = -this.app.screen.height / 3 // -400
+    container.position.y = -this.app.screen.height / 3
     container.scale.set(1)
     let background = new Graphics({label: "NotifyBackground"})
     let bgWidth = 600
@@ -171,7 +159,6 @@ export default class WinScene extends Container {
       text: "You've received",
       style: {
         fontSize: 28,
-        // fontWeight: "600"
       },
       anchor: 0,
     })
@@ -222,17 +209,12 @@ export default class WinScene extends Container {
   }
 
   async play() {
-    // DEBUG
-    // this.phone.alpha = 1
-    // this.phone.position.y = 200
-    // this.phone.playNotify()
+    sound.play('winWhoosh')
 
-    this.whooshSound.play()
     let tl = gsap.timeline()
     let fishEndPosY = this.redFish.position.y + 100
     this.redFish.position.y = 500
 
-    // Появление рыбы
     tl.to(this.redFish, {
       y: fishEndPosY - 200,
       alpha: 1,
@@ -240,7 +222,6 @@ export default class WinScene extends Container {
       ease: "power1.out",
     }, 0)
 
-    // Появление блока
     tl.to(this.iceBlock, {
       alpha: 1,
     }, 0)
@@ -248,14 +229,13 @@ export default class WinScene extends Container {
       alpha: 1,
     }, 0)
 
-    // приземление рыбы
     tl.to(this.redFish, {
       y: fishEndPosY,
       duration: 0.15,
       ease: "power1.in",
       stagger: {
         onStart: () => {
-          this.hooraySound.play()
+          sound.play('winHooray')
         }
       }
     })
@@ -284,10 +264,9 @@ export default class WinScene extends Container {
         y: 1.2,
         ease: "power1.in",
         duration: 0.5,
-
         stagger: {
           onStart: () => {
-            this.notifySound.play()
+            sound.play('phoneNotify')
           }
         }
       }, 0.3)
@@ -307,7 +286,6 @@ export default class WinScene extends Container {
   async playPhone() {
     let tl = gsap.timeline().delay(2)
 
-    // Появление телефона
     tl.to(this.notify, {
       alpha: 0,
     }, 0)
@@ -337,7 +315,6 @@ export default class WinScene extends Container {
 
     if(data.isPortrait) {
       this.notify.position.y = ((-this.app.screen.height / 2) + 50) / data.scaleContain
-
       this.phone.scale.set(1)
     }
   }

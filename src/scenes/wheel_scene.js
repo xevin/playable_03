@@ -1,10 +1,7 @@
 import { Container, Graphics, Sprite, Text } from "pixi.js"
-import Config from "../config"
 import { gsap } from "gsap/gsap-core"
 import { capitalizeFirstLetter } from "../utils"
-import { Howl } from "howler"
-import { sounds } from "../assets"
-
+import { sound } from "@pixi/sound"
 
 export default class WheelScene extends Container {
   constructor(props) {
@@ -13,13 +10,6 @@ export default class WheelScene extends Container {
     this.assets = props.assets
 
     this.wheelAnimatedScale = 1.4
-
-    this.rollWheelSound = new Howl({
-      src: sounds.wheelRoll
-    })
-    this.wheelResultSound = new Howl({
-      src: sounds.wheelResult
-    })
 
     this.background = new Sprite({
       texture: this.assets.wheelBackground,
@@ -33,20 +23,17 @@ export default class WheelScene extends Container {
 
     this.wheel = new Sprite(this.assets.wheel)
     this.wheel.anchor.set(0.5)
-    // this.wheelContainer.position.y = -70
     this.wheel.scale.set(0.8)
     this.wheelContainer.addChild(this.wheel)
 
     this.button = new Sprite(this.assets.wheelButton)
     this.button.anchor.set(0.5)
     this.button.scale.set(0.8)
-    // this.button.position.y = -70
     this.button.eventMode = "static"
     this.button.on("pointerdown", () => {
       this.rollWheel()
     })
     this.wheelContainer.addChild(this.button)
-
 
     this.stick = new Container()
     this.stick.position.y = -this.wheel.height/2 + 30
@@ -77,9 +64,6 @@ export default class WheelScene extends Container {
       anchor: 0.5,
       angle: -45,
     })
-    // this.pointer.scale.set(0.5)
-    // this.pointer.anchor.set(0.5)
-    // this.pointer.angle = -45
     this.pointer.position.x = 50
     this.pointer.position.y = 35
     this.addChild(this.pointer)
@@ -135,7 +119,6 @@ export default class WheelScene extends Container {
       fishSquare.position.x = positions[i]
       container.addChild(fishSquare)
 
-      // На красном квадрате должна быть фишка (ставка)
       if(colors[i] === "red") {
         let chip = this.createChip(100, "purple")
         chip.position.x = fishSquare.position.x + fishSquare.width * 0.35
@@ -151,16 +134,13 @@ export default class WheelScene extends Container {
     })
 
     container.addChild(this.chipsContainer)
-    // this.addChild(this.chipsContainer)
     let chipsValue = [1,2,5,10,50,100]
     for(let i=0; i<6; i++) {
       let _value = chipsValue[i]
       let chip = this.createChip(_value, colors2[i])
       chip.position.x = (i * 132) - 320
-      // chip.position.y = 980
       this.chipsContainer.addChild(chip)
 
-      // Обводка "выделенной" фишки
       if (i === 5) {
         let selector = new Graphics()
         selector.circle(chip.position.x, chip.position.y - 3, 65)
@@ -182,7 +162,8 @@ export default class WheelScene extends Container {
     let tl = gsap.timeline()
     let wheelRotateDuration = 5.4
 
-    this.rollWheelSound.play()
+    sound.play('wheelRoll')   // воспроизведение звука
+
     tl.to(this.wheelContainer.scale, {
       x: this.wheelContainer.scale.x * this.wheelAnimatedScale,
       y: this.wheelContainer.scale.y * this.wheelAnimatedScale,
@@ -199,20 +180,17 @@ export default class WheelScene extends Container {
       duration: 2,
     }, 0.15)
 
-    // Крутим колесо
     tl.to(this.wheel, {
       angle: 3163,
       duration: wheelRotateDuration,
       ease: "power4.out"
     }, 0.15)
 
-
     tl.to(this.stick, {
       angle: 0,
       duration: 0.15,
     }, wheelRotateDuration-0.3)
 
-    // чуток откручиваем колесо назад
     tl.to(this.wheel, {
       angle: 3160,
       duration: 0.7,
@@ -229,7 +207,7 @@ export default class WheelScene extends Container {
     }, 0)
 
     await tl
-    this.wheelResultSound.play()
+    sound.play('wheelResult')   // звук результата
     setTimeout(() => {
       this.emit("wheelStopped")
     }, 250)
